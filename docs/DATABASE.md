@@ -44,3 +44,6 @@ Projects and briefs wait: a brief is a form submission linked to a client.
 - Lead reference numbers come from a per-organisation counter updated in the same transaction.
 - Indexes lead with `organisation_id`; trigram indexes for search; keyset pagination for timelines.
 - Migrations only; generate types in CI and fail on drift.
+
+## Added 1 January 2027
+`documents`, `cheers`; `opportunities.follow_up_method`, `last_contact_at`, `last_contact_type`; `activities.outcome`. Functions `log_outcome`, `team_wins`, `toggle_cheer`.

@@ -2,6 +2,9 @@
 
 Current: **Phase 2, first release built** (approved 1 January 2027). Not yet tested by real users.
 
+Also built, approved by the owner on 1 January 2027: swipe deck, follow-up method and cooling deals, streak, daily goal, bests, team wins, Friday recap, and private documents on each lead (brought forward from Phase 3).
+Still to do there: adjustable daily goal, document versions, malware scanning, a team wins feed older than 30 days.
+
 Phase 2 still to do: CSV import, duplicate warnings, pipeline and stage editing, editing contact details, archive and bulk actions, filters and saved views, tags and custom fields, companies page, paging past 1,000 leads.
 Phase 1 still to do: shadcn/ui, profile and organisation settings, pgTAP suite, Playwright tests, CI, linting.
 

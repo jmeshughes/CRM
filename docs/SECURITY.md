@@ -38,3 +38,8 @@ Zod plus database constraints; strict CSP and security headers; no unsanitised H
 - Record lawful basis per purpose; consent is one option. Marketing email needs PECR checks and suppression.
 - Proposed retention after cancellation: 30 days read-only with export, then deletion at 90 days; backups age out afterwards. To be confirmed.
 - None of this is legal advice or a claim of compliance.
+
+## As built: lead documents and team wins
+- Bucket `documents` is private; path `{organisation_id}/{lead_id}/{file}` (versions not built yet, so this differs from the plan above). Storage policies follow the lead's own read and edit rules.
+- 10 MB and an allowed list of types, enforced by the bucket. Downloads as attachments through 60-second signed links. No content-signature or malware checks yet.
+- `team_wins` is a security definer function: members see colleague name, deal value and date for won or advanced deals in the last 30 days, never the lead or client.

@@ -18,4 +18,13 @@ Confirmed: the code is owned by the project author, a web developer building it 
 Open questions: PHASE_0_REVIEW.md, section 7.
 
 ## Design direction (owner, 1 January 2027)
-Direction "B. Focus", chosen by the owner from three mock-ups: grey sidebar, black active item, Today queue beside a lead panel. Black, white, #F4F4F4, Geist, light and dark. shadcn/ui not yet added.
+Replaces "B. Focus". A swipe deck with a game feel, chosen by the owner from mock-ups: navy background, white cards, lime for the main action, coral, amber and mint for how warm a deal is. Bricolage Grotesque. Light and dark. shadcn/ui not yet added.
+
+## Engagement rules
+| # | Decision | Reason |
+|---|---|---|
+| D9 | Points reward results only, one score per lead per day; skipping scores nothing | Discourages gaming |
+| D10 | "Why now" and ordering use plain rules, not AI | Predictable and free |
+| D11 | Team wins show colleague name and deal value, never the client | Shared motivation without widening access to leads |
+| D12 | Lead history cannot be undone; Undo covers only "later" and tasks | Keeps history trustworthy |
+| D13 | Daily goal is fixed at 5 for now | Setting to be added |

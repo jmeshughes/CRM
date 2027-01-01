@@ -14,3 +14,7 @@ shadcn/ui and React Hook Form; profile and organisation settings screens; sideba
 - Reworked layout to the owner's reference; named Filead.; added overview page, open invitations and dark mode.
 - Phase 2 first release: leads (table and board), lead detail with activity and follow-ups, tasks, contacts, CSV export, sales overview. Migration `sales_crm`; 19 access checks passed on staging (run directly).
 - Redesigned to the chosen "Focus" direction: Today queue, split-view leads, separate Pipeline and Reports, Ctrl+K search.
+- Swipe deck redesign on desktop and phone: "why now", call or email by preference, outcomes saved from the card, new pipeline warmth bars.
+- Migration `follow_up_and_engagement`: follow-up method, last contact, contact outcomes, team cheers. Streak, daily goal, points, team wins, bests and Friday recap.
+- Migration `documents`: private files on each lead (10 MB, listed types) with storage access rules.
+- 19 isolation checks for the new tables, functions and storage passed on staging (`supabase/tests/`).
