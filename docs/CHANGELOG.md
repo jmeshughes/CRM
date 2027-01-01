@@ -1,4 +1,6 @@
 # Changelog
+## 1 January 2027 (forms page)
+- Forms redesigned: colourful cards with reply counts and an on/off switch, latest replies linking to the lead, ready-made starting points, and a builder with a live preview of what the client sees.
 ## 1 January 2027 (simpler layout)
 - The top tabs are gone. Pipeline has its own sidebar button and everything else is under Tools, with a line on what each does.
 - "Quick shots" is now Email templates. Each lead is offered the one that fits: new, no answer, or a chosen stage.

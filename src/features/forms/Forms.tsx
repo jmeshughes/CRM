@@ -1,11 +1,16 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Alert, Page, PageHeader, Skeleton } from '../../app/ui';
+import { Link } from 'react-router';
+import { Alert, Skeleton } from '../../app/ui';
 import { rankOf } from '../../lib/permissions';
 import { must, supabase } from '../../lib/supabase';
+import { date } from '../leads/format';
 import type { Json } from '../../types/database';
 import type { WorkspaceData } from '../organisations/WorkspaceRoute';
-import { checkDraft, formUrl, onThisComputerOnly, starter, TYPES, type Draft, type FieldType, type FormField } from './fields';
+import { checkDraft, formUrl, onThisComputerOnly, STARTING_POINTS, TYPE_ICONS, type Draft, type FormField } from './fields';
+import { FormEditor } from './FormEditor';
+
+const bands = ['bg-lime', 'bg-coral', 'bg-amber', 'bg-mint'];
 
 export function Forms({ org, orgId, userId }: WorkspaceData) {
   const canManage = rankOf(org.data!.role) >= 20;
@@ -18,10 +23,11 @@ export function Forms({ org, orgId, userId }: WorkspaceData) {
     queryFn: async () => {
       const [list, replies] = await Promise.all([
         supabase.from('forms').select('*').eq('organisation_id', orgId).order('created_at'),
-        supabase.from('form_submissions').select('form_id').eq('organisation_id', orgId).limit(1000),
+        supabase.from('form_submissions').select('id,form_id,opportunity_id,created_at,opportunities(contacts(first_name,last_name))')
+          .eq('organisation_id', orgId).order('created_at', { ascending: false }).limit(1000),
       ]);
       const counted = must(replies);
-      return must(list).map((f) => ({ ...f, replies: counted.filter((r) => r.form_id === f.id).length }));
+      return { list: must(list).map((f) => ({ ...f, replies: counted.filter((r) => r.form_id === f.id).length })), latest: counted.slice(0, 5) };
     },
   });
 
@@ -54,89 +60,98 @@ export function Forms({ org, orgId, userId }: WorkspaceData) {
     }
   }
 
-  const draft = editing?.draft;
-  const change = (patch: Partial<Draft>) => setEditing({ id: editing!.id, draft: { ...draft!, ...patch } });
-  const changeField = (id: string, patch: Partial<FormField>) => change({ fields: draft!.fields.map((f) => (f.id === id ? { ...f, ...patch } : f)) });
-  const moveUp = (i: number) => { const next = [...draft!.fields]; next.splice(i - 1, 2, next[i]!, next[i - 1]!); change({ fields: next }); };
-  const edit = (f: NonNullable<typeof forms.data>[number]) => {
+  const start = (draft: Draft) => { setError(''); setEditing({ id: null, draft }); };
+  const edit = (f: NonNullable<typeof forms.data>['list'][number]) => {
     setError('');
     setEditing({ id: f.id, draft: { name: f.name, intro: f.intro, privacy_url: f.privacy_url ?? '', fields: f.fields as unknown as FormField[] } });
   };
 
-  if (draft) {
-    return (
-      <Page>
-        <PageHeader title={editing.id ? 'Edit form' : 'New form'} subtitle="Name, email, phone, company and a consent box are added for you. A form sent from a lead skips those details." />
-        <div className="max-w-2xl space-y-4">
-          <label className="block space-y-1.5"><span className="font-semibold">Form name</span><input className="field" maxLength={120} value={draft.name} onChange={(e) => change({ name: e.target.value })} /></label>
-          <label className="block space-y-1.5"><span className="font-semibold">Introduction</span><textarea className="field h-auto! py-2.5" rows={2} maxLength={1000} value={draft.intro} onChange={(e) => change({ intro: e.target.value })} /></label>
-          <label className="block space-y-1.5"><span className="font-semibold">Link to your privacy notice</span><input className="field" type="url" placeholder="https://" maxLength={300} value={draft.privacy_url} onChange={(e) => change({ privacy_url: e.target.value })} /></label>
-          <h2 className="text-xl font-extrabold">Questions</h2>
-          {draft.fields.map((f, i) => (
-            <fieldset key={f.id} className="space-y-3 rounded-3xl border border-line p-4">
-              <input className="field" aria-label={`Question ${i + 1}`} placeholder="Your question" maxLength={200} value={f.label} onChange={(e) => changeField(f.id, { label: e.target.value })} />
-              <div className="flex flex-wrap items-center gap-3">
-                <select aria-label={`Answer type for question ${i + 1}`} className="field w-44!" value={f.type} onChange={(e) => changeField(f.id, { type: e.target.value as FieldType })}>
-                  {Object.entries(TYPES).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-                </select>
-                <label className="flex items-center gap-2"><input type="checkbox" className="size-5 accent-cobalt" checked={f.required} onChange={(e) => changeField(f.id, { required: e.target.checked })} />Required</label>
-                <span className="flex-1" />
-                {i > 0 && <button type="button" className="link" onClick={() => moveUp(i)}>Move up</button>}
-                <button type="button" className="text-danger underline" onClick={() => change({ fields: draft.fields.filter((o) => o.id !== f.id) })}>Remove</button>
-              </div>
-              {f.type === 'choice' && (
-                <label className="block space-y-1.5"><span>Choices, one on each line</span>
-                  <textarea className="field h-auto! py-2.5" rows={3} value={(f.options ?? []).join('\n')} onChange={(e) => changeField(f.id, { options: e.target.value.split('\n') })} />
-                </label>
-              )}
-            </fieldset>
-          ))}
-          {draft.fields.length < 20 && <button type="button" className="btn btn-secondary" onClick={() => change({ fields: [...draft.fields, { id: crypto.randomUUID(), label: '', type: 'text', required: false }] })}>Add a question</button>}
-          {error && <Alert>{error}</Alert>}
-          <div className="flex gap-2">
-            <button type="button" className="btn btn-primary" onClick={() => void save()}>Save form</button>
-            <button type="button" className="btn btn-secondary" onClick={() => { setEditing(undefined); setError(''); }}>Cancel</button>
-          </div>
-        </div>
-      </Page>
-    );
+  if (editing) {
+    return <FormEditor business={org.data!.name} isNew={!editing.id} draft={editing.draft} error={error}
+      onChange={(draft) => setEditing({ id: editing.id, draft })} onSave={() => void save()} onCancel={() => { setEditing(undefined); setError(''); }} />;
   }
 
+  const list = forms.data?.list ?? [];
   return (
-    <Page>
-      <PageHeader title="Forms" subtitle="Send a link. What the client fills in arrives as a lead."
-        action={canManage && <button type="button" className="btn btn-primary" onClick={() => { setError(''); setEditing({ id: null, draft: starter() }); }}>New form</button>} />
-      {onThisComputerOnly() && <p className="rounded-2xl bg-amber p-4 text-navy">You are running Filead. on this computer only, so links will not open for clients until it is online.</p>}
-      {error && <Alert>{error}</Alert>}
-      {forms.error && <Alert>{forms.error.message}</Alert>}
+    <div className="enter mx-auto w-full max-w-[72rem] space-y-7 px-4 py-6 text-white md:px-8">
+      <header>
+        <h1 className="text-4xl font-extrabold">📝 Forms</h1>
+        <p className="text-muted-navy">Send a link. What they fill in lands in Filead. as a lead.</p>
+      </header>
+      {onThisComputerOnly() && <p className="rounded-2xl bg-amber p-3 text-navy">Links only open on this computer until Filead. is online.</p>}
+      {(error || forms.error) && <div className="rounded-2xl bg-surface p-3"><Alert>{error || forms.error!.message}</Alert></div>}
       {forms.isPending && <Skeleton />}
-      {forms.data?.length === 0 && <p className="text-muted">No forms yet.</p>}
-      <ul className="space-y-3">
-        {forms.data?.map((f) => (
-          <li key={f.id} className="space-y-3 rounded-3xl border border-line p-5">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="min-w-0 flex-1">
-                <h2 className="text-xl font-extrabold break-words">{f.name}</h2>
-                <p className="text-muted">{f.replies} {f.replies === 1 ? 'reply' : 'replies'}{!f.active && ', switched off'}</p>
-              </div>
-              {canManage && <>
-                {f.active && <button type="button" className="btn btn-primary btn-small" onClick={() => void copyLink(f.id)}>Copy my link</button>}
-                <button type="button" className="btn btn-secondary btn-small" onClick={() => edit(f)}>Edit</button>
-                <button type="button" className="btn btn-secondary btn-small" onClick={async () => {
-                  const r = await supabase.from('forms').update({ active: !f.active }).eq('id', f.id);
-                  if (r.error) setError(r.error.message); else await forms.refetch();
-                }}>{f.active ? 'Switch off' : 'Switch on'}</button>
-              </>}
-            </div>
-            {copied?.id === f.id && f.active && (
-              <div role="status" className="space-y-1 rounded-2xl bg-canvas p-3">
-                <p className="text-sm">Copied. New enquiries through this link come to you.</p>
-                <a className="link block break-all" href={copied.url} target="_blank" rel="noreferrer">{copied.url}</a>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
-    </Page>
+      {list.length > 0 && (
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {list.map((f, i) => {
+            const fields = f.fields as unknown as FormField[];
+            const justCopied = copied?.id === f.id && f.active;
+            return (
+              <li key={f.id} className={`panel enter flex flex-col overflow-hidden ${f.active ? '' : 'opacity-60'}`}>
+                <div className={`flex items-start gap-3 p-5 text-navy ${f.active ? bands[i % bands.length] : 'bg-muted-navy'}`}>
+                  <h2 className="min-w-0 flex-1 text-2xl leading-tight font-extrabold break-words">{f.name}</h2>
+                  <p className="text-center leading-none"><b className="block text-4xl font-extrabold">{f.replies}</b><span className="text-sm font-semibold">{f.replies === 1 ? 'reply' : 'replies'}</span></p>
+                </div>
+                <div className="flex flex-1 flex-col gap-4 p-5">
+                  <ul className="flex-1 space-y-1.5">
+                    {fields.slice(0, 3).map((q) => <li key={q.id} className="flex gap-2"><span aria-hidden>{TYPE_ICONS[q.type]}</span><span className="truncate">{q.label}</span></li>)}
+                    {fields.length > 3 && <li className="text-sm text-muted">and {fields.length - 3} more</li>}
+                    {!fields.length && <li className="text-muted">Just their contact details.</li>}
+                  </ul>
+                  {canManage && <>
+                    {f.active && <button type="button" className="btn btn-primary w-full" onClick={() => void copyLink(f.id)}>{justCopied ? '✓ Link copied' : '🔗 Copy my link'}</button>}
+                    {justCopied && (
+                      <p role="status" className="enter rounded-2xl bg-canvas p-3 text-sm">Paste it into an email or message. <a className="link underline" href={copied.url} target="_blank" rel="noreferrer">Open it</a></p>
+                    )}
+                    <div className="flex items-center gap-3">
+                      <button type="button" className="btn btn-secondary btn-small" onClick={() => edit(f)}>Edit</button>
+                      <span className="flex-1" />
+                      <span className="text-sm font-semibold">{f.active ? 'Live' : 'Off'}</span>
+                      <button type="button" role="switch" aria-checked={f.active} aria-label={`${f.name} is live`} className={`h-7 w-12 rounded-full p-1 transition-colors ${f.active ? 'bg-cobalt' : 'bg-line'}`} onClick={async () => {
+                        const r = await supabase.from('forms').update({ active: !f.active }).eq('id', f.id);
+                        if (r.error) setError(r.error.message); else await forms.refetch();
+                      }}><span className={`block size-5 rounded-full bg-white shadow transition-transform ${f.active ? 'translate-x-5' : ''}`} /></button>
+                    </div>
+                  </>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {!!forms.data?.latest.length && (
+        <section className="space-y-3">
+          <h2 className="text-xl font-extrabold">🎉 Latest replies</h2>
+          <ul className="space-y-2">
+            {forms.data.latest.map((r) => {
+              const who = r.opportunities?.contacts;
+              return (
+                <li key={r.id}>
+                  <Link className="panel flex flex-wrap items-center gap-x-3 px-5 py-3 hover:bg-active" to={`/o/${orgId}/leads/${r.opportunity_id}`}>
+                    <b>{who ? `${who.first_name} ${who.last_name ?? ''}` : 'A lead'}</b>
+                    <span className="flex-1 text-muted">filled in {list.find((f) => f.id === r.form_id)?.name ?? 'a form'}</span>
+                    <span className="text-sm text-muted">{date(r.created_at)}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+      {canManage && forms.data && (
+        <section className="space-y-3">
+          <h2 className="text-xl font-extrabold">{list.length ? 'Make another' : 'Make your first form'}</h2>
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {STARTING_POINTS.map((s) => (
+              <li key={s.name}>
+                <button type="button" className="h-full w-full space-y-1 rounded-3xl border-2 border-dashed border-dot p-4 text-left transition hover:-translate-y-1 hover:border-lime" onClick={() => start(s.make())}>
+                  <span className="block text-3xl">{s.emoji}</span><b className="block text-lg">{s.name}</b><span className="block text-sm text-muted-navy">{s.hint}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
   );
 }
