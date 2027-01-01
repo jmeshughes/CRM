@@ -22,6 +22,7 @@ export type Database = {
           id: number
           opportunity_id: string
           organisation_id: string
+          outcome: string | null
           type: string
         }
         ComputedFields: never
@@ -32,6 +33,7 @@ export type Database = {
           id?: never
           opportunity_id: string
           organisation_id: string
+          outcome?: string | null
           type: string
         }
         Update: {
@@ -41,6 +43,7 @@ export type Database = {
           id?: never
           opportunity_id?: string
           organisation_id?: string
+          outcome?: string | null
           type?: string
         }
         Relationships: [
@@ -89,6 +92,43 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organisations"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      cheers: {
+        Row: {
+          activity_id: number
+          created_at: string
+          organisation_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id: number
+          created_at?: string
+          organisation_id: string
+          user_id: string
+        }
+        Update: {
+          activity_id?: number
+          created_at?: string
+          organisation_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cheers_organisation_id_activity_id_fkey"
+            columns: ["organisation_id", "activity_id"]
+            isOneToOne: false
+            referencedRelation: "activities"
+            referencedColumns: ["organisation_id", "id"]
+          },
+          {
+            foreignKeyName: "cheers_organisation_id_user_id_fkey"
+            columns: ["organisation_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["organisation_id", "user_id"]
           },
         ]
       }
@@ -177,6 +217,48 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organisations"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      documents: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          opportunity_id: string
+          organisation_id: string
+          path: string
+          size: number
+          uploaded_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          opportunity_id: string
+          organisation_id: string
+          path: string
+          size: number
+          uploaded_by?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          opportunity_id?: string
+          organisation_id?: string
+          path?: string
+          size?: number
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documents_organisation_id_opportunity_id_fkey"
+            columns: ["organisation_id", "opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["organisation_id", "id"]
           },
         ]
       }
@@ -300,7 +382,10 @@ export type Database = {
           contact_id: string
           created_at: string
           created_by: string | null
+          follow_up_method: string | null
           id: string
+          last_contact_at: string | null
+          last_contact_type: string | null
           next_follow_up: string | null
           organisation_id: string
           owner_id: string | null
@@ -320,7 +405,10 @@ export type Database = {
           contact_id: string
           created_at?: string
           created_by?: string | null
+          follow_up_method?: string | null
           id?: string
+          last_contact_at?: string | null
+          last_contact_type?: string | null
           next_follow_up?: string | null
           organisation_id: string
           owner_id?: string | null
@@ -339,7 +427,10 @@ export type Database = {
           contact_id?: string
           created_at?: string
           created_by?: string | null
+          follow_up_method?: string | null
           id?: string
+          last_contact_at?: string | null
+          last_contact_type?: string | null
           next_follow_up?: string | null
           organisation_id?: string
           owner_id?: string | null
@@ -664,11 +755,36 @@ export type Database = {
         Returns: string
       }
       create_organisation: { Args: { p_name: string }; Returns: string }
+      log_outcome: {
+        Args: {
+          p_channel: string
+          p_follow_up: string
+          p_lead: string
+          p_method: string
+          p_move: string
+          p_note: string
+          p_outcome: string
+        }
+        Returns: undefined
+      }
       revoke_invitation: { Args: { p_id: string }; Returns: undefined }
       set_require_mfa: {
         Args: { p_org: string; p_required: boolean }
         Returns: undefined
       }
+      team_wins: {
+        Args: { p_org: string }
+        Returns: {
+          activity_id: number
+          cheered: boolean
+          cheers: number
+          created_at: string
+          outcome: string
+          value: number
+          who: string
+        }[]
+      }
+      toggle_cheer: { Args: { p_activity: number }; Returns: undefined }
       update_member: {
         Args: {
           p_org: string
@@ -810,3 +926,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+
