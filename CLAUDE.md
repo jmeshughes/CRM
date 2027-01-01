@@ -1,0 +1,14 @@
+# Project instructions
+Status: Phase 1 in progress. Do not start later phases without approval.
+
+## Read first
+docs/ROADMAP.md, ARCHITECTURE.md, SECURITY.md, PERMISSIONS.md, DATABASE.md, DECISIONS.md.
+
+## Rules
+- React, strict TypeScript, Vite, Tailwind, shadcn/ui, Supabase. Ask before changing architecture.
+- British English; GBP default; no hardcoded branding, plans or IDs.
+- Every tenant table: organisation_id, RLS, composite foreign keys, isolation tests, in the same change.
+- Never expose secret keys; never ask for production secrets in chat; synthetic data only.
+- Schema changes only through migrations. No destructive operations without approval.
+- No placeholder features. Do not call anything done until tested.
+- Stay in the current phase. Small commits. Update docs and CHANGELOG.

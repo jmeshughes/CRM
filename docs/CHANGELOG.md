@@ -1,0 +1,12 @@
+# Changelog
+## 1 January 2027 (Phase 1)
+- Created Supabase project `crm-staging` (London).
+- Migration `foundation_tenancy`: organisations, profiles, memberships, invitations, roles, permissions, audit log, RLS.
+- 19 isolation and permission checks passed on staging (run directly; not yet saved as a pgTAP suite).
+## 1 January 2027
+- Phase 0 planning documents drafted. No application code.
+- React app: sign-up, sign-in, password reset, authenticator MFA, workspace creation and switching, team roles and deactivation, invitation links.
+- Type check, build and 4 unit tests pass; signed-out pages checked at phone width. Signed-in flows not yet tested end to end.
+
+### Phase 1 outstanding
+shadcn/ui and React Hook Form; profile and organisation settings screens; sidebar layout; pgTAP suite; Playwright tests; CI; linting.

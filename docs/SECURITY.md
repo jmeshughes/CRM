@@ -1,0 +1,40 @@
+# Security
+
+## Tenant isolation
+1. RLS enabled on every exposed table; CI fails if one is missing.
+2. Access is derived from live membership rows, never from a client-sent organisation ID or from roles cached in a JWT, so removal takes effect on the next request.
+3. Helper functions live in an unexposed `private` schema, are `security definer` with `set search_path = ''`.
+4. Insert and update policies have `with check`; `organisation_id` is immutable.
+5. Views use `security_invoker`. Functions are not executable by `anon` unless intended.
+6. Composite foreign keys block cross-tenant relationships.
+7. Edge Functions using the secret key bypass RLS, so each one must authorise the caller explicitly. Keep these few.
+
+Example:
+```sql
+create policy opportunities_select on public.opportunities for select to authenticated
+using (
+  organisation_id in (select private.orgs_with('leads.view_all'))
+  or (owner_id = (select auth.uid())
+      and organisation_id in (select private.orgs_with('leads.view_own')))
+);
+```
+`private.orgs_with` returns organisations where the caller is an active member, holds the permission and satisfies that organisation's MFA rule. Team scope is added in Phase 2.
+
+## Files
+- Private buckets; path `{organisation_id}/{document_id}/{version_id}`.
+- Storage policies check the matching document record and its permissions.
+- Signed URLs last about 60 seconds. Anyone holding one can use it until expiry.
+- Size and type limits, content-signature checks, downloads as attachments. Malware scanning before public uploads go commercial.
+
+## Application
+Zod plus database constraints; strict CSP and security headers; no unsanitised HTML; CSV export escapes formula characters; publishable key only in the browser; secrets in Supabase or CI secret stores; dependency and secret scanning in CI.
+
+## Audit
+`audit_logs` is append-only: no insert, update or delete grants to users; written by triggers and server functions.
+
+## UK GDPR and PECR
+- Each customer business is normally the controller; the platform is its processor. For your own marketing and billing data you are a controller.
+- Needed before real data: DPA, privacy notice, subprocessor list, retention schedule, subject request and breach procedures, complaints route (a duty since 19 June 2026 under the Data (Use and Access) Act).
+- Record lawful basis per purpose; consent is one option. Marketing email needs PECR checks and suppression.
+- Proposed retention after cancellation: 30 days read-only with export, then deletion at 90 days; backups age out afterwards. To be confirmed.
+- None of this is legal advice or a claim of compliance.

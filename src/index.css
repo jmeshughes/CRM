@@ -1,0 +1,8 @@
+@import "tailwindcss";
+:root { --accent: #3f4fb8; color-scheme: light dark; }
+body { @apply bg-stone-50 text-sm text-stone-900 dark:bg-stone-950 dark:text-stone-100; }
+input, select { @apply w-full rounded-md border border-stone-300 bg-white px-3 py-2 dark:border-stone-700 dark:bg-stone-900; }
+button { @apply cursor-pointer rounded-md px-3 py-2 font-medium disabled:cursor-default disabled:opacity-50; }
+button[type="submit"] { background: var(--accent); color: white; }
+button[type="button"] { @apply border border-stone-300 dark:border-stone-700; }
+a { @apply underline underline-offset-2; }

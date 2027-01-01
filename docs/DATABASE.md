@@ -1,0 +1,46 @@
+# Database design (proposed)
+
+```mermaid
+erDiagram
+  ORGANISATIONS ||--o{ MEMBERSHIPS : has
+  PROFILES ||--o{ MEMBERSHIPS : holds
+  ROLES ||--o{ MEMBERSHIPS : grants
+  ROLES ||--o{ ROLE_PERMISSIONS : includes
+  ORGANISATIONS ||--o{ INVITATIONS : sends
+  ORGANISATIONS ||--o{ TEAMS : has
+  TEAMS ||--o{ TEAM_MEMBERS : contains
+  ORGANISATIONS ||--o{ COMPANIES : owns
+  ORGANISATIONS ||--o{ CONTACTS : owns
+  COMPANIES ||--o{ CONTACTS : employs
+  CONTACTS ||--o{ OPPORTUNITIES : enquires
+  COMPANIES ||--o{ OPPORTUNITIES : concerns
+  PIPELINES ||--o{ PIPELINE_STAGES : contains
+  PIPELINE_STAGES ||--o{ OPPORTUNITIES : holds
+  OPPORTUNITIES ||--o{ ASSIGNMENT_HISTORY : records
+  CONTACTS ||--o{ CLIENTS : becomes
+  OPPORTUNITIES |o--o{ CLIENTS : originates
+  OPPORTUNITIES ||--o{ ACTIVITIES : logs
+  OPPORTUNITIES ||--o{ TASKS : requires
+  OPPORTUNITIES ||--o{ NOTES : has
+```
+
+## By phase
+- **1:** organisations (with settings), profiles, memberships, invitations, roles, permissions, role_permissions, audit_logs.
+- **2:** teams, team_members, companies, contacts, pipelines, pipeline_stages, opportunities, assignment_history, activities, notes, tasks, tags and junctions, custom_field_definitions, saved_views, import_batches.
+- **3:** clients, documents, document_versions, contracts, forms (field definitions as versioned jsonb), form_submissions, referral_partners, referrals, onboarding templates and steps, payment_links, consent_records.
+- **4+:** email_templates, email_messages, connected_accounts, suppressions, notifications, jobs (earlier if reminders ship in Release 1), automations, runs, subscriptions, entitlements.
+
+Projects and briefs wait: a brief is a form submission linked to a client.
+
+## Rules
+- UUID keys, `created_at`, `updated_at`, `archived_at` where useful.
+- Every tenant table has `organisation_id not null` and `unique (organisation_id, id)`.
+- Child tables use composite foreign keys:
+  `foreign key (organisation_id, contact_id) references contacts (organisation_id, id)`.
+- People are referenced through `memberships (organisation_id, user_id)`; memberships are deactivated, not deleted.
+- For optional links use `on delete set null (column)` so `organisation_id` is never nulled.
+- Tasks, notes and activities use explicit nullable columns (opportunity, contact, client) with a check constraint, not a polymorphic `type + id`.
+- Money is `numeric(14,2)` plus a currency code. Timestamps are `timestamptz`.
+- Lead reference numbers come from a per-organisation counter updated in the same transaction.
+- Indexes lead with `organisation_id`; trigram indexes for search; keyset pagination for timelines.
+- Migrations only; generate types in CI and fail on drift.
