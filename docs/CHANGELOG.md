@@ -26,3 +26,4 @@ shadcn/ui and React Hook Form; profile and organisation settings screens; sideba
 - Everything 10% smaller on tablet and desktop; phones unchanged.
 - CSV import on the Leads page, with a preview, skipped-row reasons and a sample file.
 - After a call or email, a pop-up records the outcome, notes, follow-up date and next method, from Today or the lead page. Finishing a lead task offers a note.
+- Lead history is a colour-coded timeline with an icon for each kind of entry.

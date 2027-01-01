@@ -12,6 +12,7 @@ import { Documents } from '../documents/Documents';
 import { LeadForms } from '../forms/LeadForms';
 import { TaskList } from '../tasks/TaskList';
 import { date, money, todayIn } from './format';
+import { History } from './History';
 import { addDays } from './queue';
 import { useAction, type useLeads } from './queries';
 
@@ -162,17 +163,7 @@ export function LeadPane({ data, lead, stages, onBack }: { data: WorkspaceData; 
           </ActionForm>
         )}
         {activities.error && <Alert>{activities.error.message}</Alert>}
-        <ol className="space-y-5">
-          {activities.data?.map((a) => (
-            <li key={a.id} className="grid grid-cols-[5.75rem_1fr] gap-4">
-              <span className="text-muted">{date(a.created_at)}</span>
-              <div className="min-w-0">
-                <p className="font-medium">{TYPES[a.type as keyof typeof TYPES]}{a.type !== 'system' && a.outcome === 'no_reply' && (a.type === 'email' ? ', no reply' : ', no answer')} <span className="font-normal text-muted">by {who(a.actor_id)}</span></p>
-                <p className="break-words whitespace-pre-wrap text-muted">{a.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        {activities.data && <History entries={activities.data} who={who} timezone={timezone} />}
       </section>
       {asking && <ContactDialog key={asking.error ?? 'new'} name={lead.name} channel={asking.channel} today={today} closed={lead.kind !== 'open'}
         initial={asking.draft} error={asking.error} onSave={(c) => void saveContact(c)} onCancel={() => setAsking(undefined)} />}
