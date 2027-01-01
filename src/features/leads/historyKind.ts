@@ -10,7 +10,7 @@ export function describeEntry(a: { type: string; outcome: string | null; body: s
     if (a.outcome === 'won') return { kind: 'won', title: 'Won the deal', body: '' };
     return { kind: a.body.startsWith('Moved to ') ? 'moved' : 'update', title: a.body, body: '' };
   }
-  if (a.outcome === 'no_reply') return { kind: 'missed', title: a.type === 'email' ? 'Email, no reply' : 'Call, no answer', body: said };
+  if (a.outcome === 'no_reply') return { kind: 'missed', title: a.type === 'email' ? 'Email, no reply' : a.type === 'meeting' ? 'Meeting didn’t happen' : 'Call, no answer', body: said };
   if (a.type === 'call') return { kind: 'call', title: 'Phone call', body: said };
   if (a.type === 'email') return { kind: 'email', title: 'Email', body: said };
   if (a.type === 'meeting') return { kind: 'meeting', title: 'Meeting', body: said };

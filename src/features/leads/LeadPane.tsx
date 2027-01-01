@@ -37,15 +37,15 @@ export function LeadPane({ data, lead, stages, onBack }: { data: WorkspaceData; 
     queryFn: async () => must(await supabase.from('activities').select('*').eq('opportunity_id', lead.id)
       .order('created_at', { ascending: false }).order('id', { ascending: false }).limit(200)),
   });
-  const save = (patch: { stage_id?: string; owner_id?: string | null; value?: number; next_follow_up?: string | null; priority?: string; follow_up_method?: string | null }) =>
+  const save = (patch: { stage_id?: string; owner_id?: string | null; value?: number; next_follow_up?: string | null; next_follow_up_time?: string | null; priority?: string; follow_up_method?: string | null }) =>
     void action.run(supabase.from('opportunities').update(patch).eq('id', lead.id));
   const setFollowUp = (value: string | null) => { if (follow.current) follow.current.open = false; save({ next_follow_up: value }); };
   const addNote = () => {
     if (type.current) type.current.value = 'note';
     note.current?.focus();
   };
-  const [asking, setAsking] = useState<{ channel: 'call' | 'email'; draft: Draft; error?: string }>();
-  const ask = (channel: 'call' | 'email') => canEdit && setAsking({ channel, draft: { note: '', next: channel, followUp: '' } });
+  const [asking, setAsking] = useState<{ channel: 'call' | 'email' | 'meeting'; draft: Draft; error?: string }>();
+  const ask = (channel: 'call' | 'email' | 'meeting') => canEdit && setAsking({ channel, draft: { note: '', next: channel, followUp: '', time: '' } });
   async function saveContact(c: Contact) {
     const { error } = await logContact(lead.id, today, c);
     if (error) { setAsking({ channel: c.channel, draft: c, error: `${error.message}. Your notes are still here.` }); return; }
@@ -77,6 +77,7 @@ export function LeadPane({ data, lead, stages, onBack }: { data: WorkspaceData; 
         {lead.contacts?.phone && <a className="btn btn-primary" href={`tel:${lead.contacts.phone}`} onClick={() => ask('call')}>Call</a>}
         {lead.contacts?.email && <a className="btn btn-secondary" href={`mailto:${lead.contacts.email}`} onClick={() => ask('email')}>Email</a>}
         {canEdit && <>
+          {lead.follow_up_method === 'meeting' && <button type="button" className="btn btn-secondary" onClick={() => ask('meeting')}>Log meeting</button>}
           <button type="button" className="btn btn-secondary" onClick={addNote}>Add note</button>
           <details ref={follow} className="relative">
             <summary className="btn btn-secondary list-none">Set follow-up</summary>
@@ -85,6 +86,7 @@ export function LeadPane({ data, lead, stages, onBack }: { data: WorkspaceData; 
                 <button key={label} type="button" className="block w-full rounded-lg px-3 py-2 text-left hover:bg-canvas" onClick={() => setFollowUp(addDays(today, days))}>{label}</button>
               ))}
               <input type="date" aria-label="Follow-up date" className="field" value={lead.next_follow_up ?? ''} onChange={(e) => setFollowUp(e.target.value || null)} />
+              {lead.next_follow_up && <input key={lead.next_follow_up_time} type="time" aria-label="Follow-up time" className="field" defaultValue={lead.next_follow_up_time?.slice(0, 5) ?? ''} onBlur={(e) => { if (e.target.value !== (lead.next_follow_up_time?.slice(0, 5) ?? '')) save({ next_follow_up_time: e.target.value || null }); }} />}
               {lead.next_follow_up && <button type="button" className="block w-full rounded-lg px-3 py-2 text-left text-muted hover:bg-canvas" onClick={() => setFollowUp(null)}>Clear date</button>}
             </div>
           </details>
@@ -122,7 +124,7 @@ export function LeadPane({ data, lead, stages, onBack }: { data: WorkspaceData; 
             {members.data?.filter((m) => m.user_id === lead.owner_id || (m.status === 'active' && m.role_key !== 'read_only')).map((m) => <option key={m.user_id} value={m.user_id}>{m.name}</option>)}
           </select>
         </label>
-        <div className={cell}><span className="block text-muted">Next follow-up</span>{lead.next_follow_up ? date(lead.next_follow_up) : '–'}</div>
+        <div className={cell}><span className="block text-muted">Next follow-up</span>{lead.next_follow_up ? date(lead.next_follow_up) : '–'}{lead.next_follow_up_time && ` at ${lead.next_follow_up_time.slice(0, 5)}`}</div>
         <label className={cell}><span className="block text-muted">Priority</span>
           <select className={inline} disabled={!canEdit} value={lead.priority} onChange={(e) => save({ priority: e.target.value })}>
             <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
@@ -135,7 +137,7 @@ export function LeadPane({ data, lead, stages, onBack }: { data: WorkspaceData; 
         </label>
         <label className={cell}><span className="block text-muted">Follow up by</span>
           <select className={inline} disabled={!canEdit} value={lead.follow_up_method ?? ''} onChange={(e) => save({ follow_up_method: e.target.value || null })}>
-            <option value="">Not set</option><option value="call">Call</option><option value="email">Email</option>
+            <option value="">Not set</option><option value="call">Call</option><option value="email">Email</option><option value="meeting">Meeting</option>
           </select>
         </label>
         <div className={cell}><span className="block text-muted">Reference</span>#{lead.reference}</div>

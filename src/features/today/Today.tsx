@@ -141,7 +141,7 @@ export function Today(data: WorkspaceData) {
               <li key={c.id} className="flex justify-between gap-3 rounded-2xl bg-night px-4 py-3">
                 <span className="min-w-0">
                   <b className="block truncate">{c.type === 'lead' ? c.lead.name : c.title}</b>
-                  <span className="text-sm text-muted-navy">{c.type === 'task' ? 'Task' : channelFor(c.lead) === 'email' ? 'Email' : 'Call'}</span>
+                  <span className="text-sm text-muted-navy">{c.type === 'task' ? 'Task' : channelFor(c.lead) === 'email' ? 'Email' : channelFor(c.lead) === 'meeting' ? 'Meeting' : 'Call'}</span>
                 </span>
                 {c.type === 'lead' && <b className="tabular-nums">{money(c.lead.value, currency)}</b>}
               </li>

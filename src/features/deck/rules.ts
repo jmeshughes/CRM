@@ -1,7 +1,7 @@
 /** The rules behind Today: what is on a card, why now, points and streak. No AI, no guessing. */
 import { addDays, daysBetween } from '../leads/queue';
 
-export type Channel = 'call' | 'email';
+export type Channel = 'call' | 'email' | 'meeting';
 export type Heat = 'hot' | 'cooling' | 'cold';
 
 export type DeckLead = {
@@ -27,13 +27,14 @@ const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
 
 /** The way to get in touch: what you chose last time, else what you last did, else a call. */
 export function channelFor(l: DeckLead): Channel | null {
+  if (l.follow_up_method === 'meeting') return 'meeting';
   const wanted: Channel = l.follow_up_method === 'email' || (!l.follow_up_method && l.last_contact_type === 'email') ? 'email' : 'call';
   if (wanted === 'call') return l.phone ? 'call' : l.email ? 'email' : null;
   return l.email ? 'email' : l.phone ? 'call' : null;
 }
 
 export function preference(l: DeckLead) {
-  if (l.follow_up_method) return `You chose ${l.follow_up_method === 'email' ? 'email' : 'a call'} for next time.`;
+  if (l.follow_up_method) return `You chose ${l.follow_up_method === 'email' ? 'email' : l.follow_up_method === 'meeting' ? 'a meeting' : 'a call'} for next time.`;
   if (l.last_contact_type) return `Your last contact was ${l.last_contact_type === 'meeting' ? 'a meeting' : `by ${l.last_contact_type === 'email' ? 'email' : 'phone'}`}.`;
   return 'No contact yet.';
 }

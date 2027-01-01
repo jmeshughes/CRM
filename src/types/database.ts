@@ -553,6 +553,7 @@ export type Database = {
           last_contact_at: string | null
           last_contact_type: string | null
           next_follow_up: string | null
+          next_follow_up_time: string | null
           organisation_id: string
           owner_id: string | null
           pipeline_id: string
@@ -576,6 +577,7 @@ export type Database = {
           last_contact_at?: string | null
           last_contact_type?: string | null
           next_follow_up?: string | null
+          next_follow_up_time?: string | null
           organisation_id: string
           owner_id?: string | null
           pipeline_id: string
@@ -598,6 +600,7 @@ export type Database = {
           last_contact_at?: string | null
           last_contact_type?: string | null
           next_follow_up?: string | null
+          next_follow_up_time?: string | null
           organisation_id?: string
           owner_id?: string | null
           pipeline_id?: string
@@ -943,6 +946,7 @@ export type Database = {
           p_move: string
           p_note: string
           p_outcome: string
+          p_time?: string
         }
         Returns: undefined
       }

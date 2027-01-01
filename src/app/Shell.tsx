@@ -12,7 +12,7 @@ import { applyTheme, readTheme } from './theme';
 /** Five places to go. Related pages sit together as tabs. */
 const SECTIONS = [
   { label: 'Overview', icon: LayoutGrid, tabs: [['', 'At a glance'], ['reports', 'Reports']] },
-  { label: 'Today', icon: Zap, tabs: [['today', 'Today']] },
+  { label: 'Today', icon: Zap, tabs: [['today', 'Cards'], ['calendar', 'Calendar']] },
   { label: 'Leads', icon: Users, tabs: [['leads', 'List'], ['pipeline', 'Pipeline'], ['contacts', 'Contacts']] },
   { label: 'Forms', icon: FileText, tabs: [['forms', 'Forms']] },
   { label: 'Team', icon: Trophy, tabs: [['wins', 'Leaderboard and wins'], ['recap', 'Your week']] },

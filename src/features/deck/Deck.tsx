@@ -65,7 +65,7 @@ export function Deck({ cards, today, currency, base, onOutcome, empty }: {
   const editable = card.type === 'task' || card.canEdit;
   const channel = card.type === 'lead' ? channelFor(card.lead) : null;
 
-  const ask = (c: Channel, result?: Result) => editable && setAsking({ card, channel: c, draft: { result, note: '', next: c, followUp: '' } });
+  const ask = (c: Channel, result?: Result) => editable && setAsking({ card, channel: c, draft: { result, note: '', next: c, followUp: '', time: '' } });
   const later = () => void commit(card, 'left', { kind: 'later' });
   /** only a task tied to a lead has somewhere to keep a note */
   const done = () => (card.type === 'task' && card.leadId ? ask('call') : void commit(card, 'right', { kind: 'done', note: '' }));
@@ -92,12 +92,12 @@ export function Deck({ cards, today, currency, base, onOutcome, empty }: {
     }
   };
 
-  const link = channel && card.type === 'lead'
+  const link = channel && channel !== 'meeting' && card.type === 'lead'
     ? (c: Channel) => (c === 'call' ? `tel:${card.lead.phone}` : `mailto:${card.lead.email}`)
     : null;
   const other: Channel = channel === 'call' ? 'email' : 'call';
   const hasOther = card.type === 'lead' && (other === 'call' ? !!card.lead.phone : !!card.lead.email);
-  const word = (c: Channel) => (c === 'call' ? 'Call' : 'Email');
+  const word = (c: Channel) => (c === 'email' ? 'Email' : 'Call');
 
   return (
     <div className="flex flex-1 flex-col gap-4">
@@ -150,6 +150,7 @@ export function Deck({ cards, today, currency, base, onOutcome, empty }: {
             <button type="button" className={`${button} bg-cobalt text-white`} onClick={later}>Later</button>
             {card.type === 'task'
               ? <button type="button" className={`${button} col-span-2 bg-lime text-lg text-navy`} onClick={done}>Done</button>
+              : channel === 'meeting' ? <button type="button" className={`${button} col-span-2 bg-lime text-lg text-navy`} onClick={() => ask('meeting')}>How did the meeting go?</button>
               : link ? <>
                 <a className={`${button} bg-lime text-lg text-navy`} href={link(channel!)} onClick={() => ask(channel!)}>{word(channel!)} {card.lead.first}</a>
                 {hasOther && <a className={`${button} bg-white text-navy`} href={link(other)} onClick={() => ask(other)}>{word(other)} instead</a>}
