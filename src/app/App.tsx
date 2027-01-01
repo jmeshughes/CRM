@@ -10,7 +10,6 @@ import { PublicForm } from '../features/forms/PublicForm';
 import { Leads } from '../features/leads/Leads';
 import { Pipeline } from '../features/pipeline/Pipeline';
 import { Reports } from '../features/reports/Reports';
-import { Calendar } from '../features/calendar/Calendar';
 import { Overview } from '../features/overview/Overview';
 import { Today } from '../features/today/Today';
 import { Recap } from '../features/wins/Recap';
@@ -98,7 +97,6 @@ export function App() {
         <Route path="/reset" element={<ResetPassword />} />
         <Route path="/o/:orgId" element={<WorkspaceRoute {...gate}>{(data) => <Overview {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/today" element={<WorkspaceRoute {...gate}>{(data) => <Today {...data} />}</WorkspaceRoute>} />
-        <Route path="/o/:orgId/calendar" element={<WorkspaceRoute {...gate}>{(data) => <Calendar {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/leads" element={<WorkspaceRoute {...gate}>{(data) => <Leads {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/leads/:leadId" element={<WorkspaceRoute {...gate}>{(data) => <Leads {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/pipeline" element={<WorkspaceRoute {...gate}>{(data) => <Pipeline {...data} />}</WorkspaceRoute>} />

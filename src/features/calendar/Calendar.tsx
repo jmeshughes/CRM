@@ -101,13 +101,12 @@ export function Calendar(data: WorkspaceData) {
   const pill = (on: boolean) => `h-10 rounded-full px-4 font-semibold ${on ? 'bg-cobalt text-white' : 'bg-canvas'}`;
 
   return (
-    <div className="enter p-2 md:p-4">
-      <div className="sheet space-y-4 px-4 py-6 md:px-6">
+      <section aria-label="Calendar" className="sheet space-y-4 px-4 py-6 md:px-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <button type="button" className="icon-btn" aria-label={`Previous ${view}`} onClick={() => setAnchor(shift(anchor, view, -1))}><ChevronLeft /></button>
             <button type="button" className="icon-btn" aria-label={`Next ${view}`} onClick={() => setAnchor(shift(anchor, view, 1))}><ChevronRight /></button>
-            <h1 className="text-2xl font-extrabold">{title}</h1>
+            <h2 className="text-2xl font-extrabold">{title}</h2>
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={pill(false)} onClick={() => setAnchor(today)}>Today</button>
@@ -133,7 +132,7 @@ export function Calendar(data: WorkspaceData) {
               const list = items.filter((i) => i.day === day);
               return (
                 <li key={day} {...target(day)} aria-label={date(day)}
-                  className={`min-w-0 rounded-2xl border-2 p-2 lg:min-h-96 ${over === day ? 'border-cobalt' : day === today ? 'border-lime' : 'border-transparent'} bg-canvas`}>
+                  className={`min-w-0 rounded-2xl border-2 p-2 lg:min-h-40 ${list.length || day === today ? '' : 'hidden lg:block'} ${over === day ? 'border-cobalt' : day === today ? 'border-lime' : 'border-transparent'} bg-canvas`}>
                   <p className="mb-2 flex items-baseline gap-1.5 px-1"><b>{WEEKDAYS[n]}</b><span className="text-muted">{Number(day.slice(8))}</span>{day === today && <span className="ml-auto rounded-full bg-lime px-2 text-xs font-extrabold text-navy">Today</span>}</p>
                   <div className="space-y-1.5">{list.map((i) => entry(i))}</div>
                   {!list.length && <p className="px-1 text-sm text-muted lg:hidden">Nothing booked.</p>}
@@ -164,7 +163,6 @@ export function Calendar(data: WorkspaceData) {
             </ol>
           </div>
         )}
-      </div>
-    </div>
+      </section>
   );
 }

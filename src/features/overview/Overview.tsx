@@ -1,12 +1,12 @@
 import { Link } from 'react-router';
 import { Alert, Skeleton } from '../../app/ui';
 import { rankOf } from '../../lib/permissions';
+import { Calendar } from '../calendar/Calendar';
 import { GoalRing } from '../deck/GoalRing';
-import { buildQueue, score, weekStart, type DeckLead } from '../deck/rules';
+import { buildQueue, type DeckLead } from '../deck/rules';
 import { DAILY_GOAL, useStats } from '../deck/stats';
 import { groupOf, statusOf } from '../leads/groups';
 import { metrics } from '../leads/metrics';
-import { addDays } from '../leads/queue';
 import { money, todayIn } from '../leads/format';
 import { useLeads } from '../leads/queries';
 import type { WorkspaceData } from '../organisations/WorkspaceRoute';
@@ -34,12 +34,6 @@ export function Overview(data: WorkspaceData) {
   const needs = open.filter((l) => groupOf(l, today) === 'needs').sort((a, b) => b.value - a.value);
   const openStages = stages.filter((s) => s.kind === 'open');
   const most = Math.max(1, ...openStages.map((s) => total(open.filter((l) => l.stage_id === s.id))));
-  const week = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((label, i) => {
-    const day = addDays(weekStart(today), i);
-    return { label, day, count: score(stats.events.filter((e) => e.day === day)).count };
-  });
-  const busiest = Math.max(DAILY_GOAL, ...week.map((d) => d.count));
-  const weekTotal = week.reduce((t, d) => t + d.count, 0);
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: timezone, hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
   const firstName = members.data?.find((m) => m.user_id === userId)?.name.split(' ')[0];
   const tile = 'rounded-[1.75rem] p-6';
@@ -69,6 +63,7 @@ export function Overview(data: WorkspaceData) {
             </div>
           </div>
         </section>
+        <Calendar {...data} />
         <div className="grid gap-4 md:grid-cols-3">
           {figures.map(([colour, value, label]) => (
             <div key={label} className={`${tile} ${colour}`}><p className="text-4xl leading-tight font-extrabold break-words tabular-nums md:text-5xl">{value}</p><p>{label}</p></div>
@@ -93,19 +88,6 @@ export function Overview(data: WorkspaceData) {
                   );
                 })}
               </ul>
-            </section>
-            <section className={`${tile} bg-surface text-ink`}>
-              <h2 className="text-xl font-extrabold">Your week</h2>
-              <p className="text-muted">{weekTotal ? `${weekTotal} done since Monday.` : 'Nothing yet this week.'}</p>
-              <ol className="mt-4 grid grid-cols-7 gap-2">
-                {week.map((d) => (
-                  <li key={d.day} className="text-center" aria-label={`${d.label}: ${d.count} done`}>
-                    <span className="block h-5 text-sm font-extrabold tabular-nums">{d.count || ''}</span>
-                    <span className="flex h-28 items-end rounded-xl bg-canvas"><span className={`block w-full rounded-xl ${d.count >= DAILY_GOAL ? 'bg-mint' : 'bg-lime'}`} style={{ height: `${(d.count / busiest) * 100}%` }} /></span>
-                    <span className={`mt-1 block text-sm ${d.day === today ? 'font-extrabold' : 'text-muted'}`}>{d.label}</span>
-                  </li>
-                ))}
-              </ol>
             </section>
           </div>
           <div className="space-y-4">

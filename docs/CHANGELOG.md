@@ -29,4 +29,4 @@ shadcn/ui and React Hook Form; profile and organisation settings screens; sideba
 - Lead history is a colour-coded timeline with an icon for each kind of entry.
 - Leads list grouped into Needs you, New, On track and Won and lost, with initials, status and group totals.
 - Overview redesigned: greeting with today's goal and streak, likely value, coloured pipeline, your week, leaderboard and who to chase.
-- Calendar tab under Today (week and month) with colours by type, drag to reschedule, meetings as a follow-up method and optional times.
+- Calendar on the Overview page, replacing the "Your week" chart (week and month) with colours by type, drag to reschedule, meetings as a follow-up method and optional times.
