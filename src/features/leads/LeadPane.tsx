@@ -1,10 +1,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { ActionForm, Alert } from '../../app/ui';
 import { rankOf } from '../../lib/permissions';
 import { must, supabase } from '../../lib/supabase';
 import type { WorkspaceData } from '../organisations/WorkspaceRoute';
+import { logContact, type Contact } from '../deck/log';
+import { ContactDialog, type Draft } from '../deck/LogDialog';
 import { HEAT, heatOf, quietDays } from '../deck/rules';
 import { Documents } from '../documents/Documents';
 import { LeadForms } from '../forms/LeadForms';
@@ -37,10 +39,18 @@ export function LeadPane({ data, lead, stages, onBack }: { data: WorkspaceData; 
   const save = (patch: { stage_id?: string; owner_id?: string | null; value?: number; next_follow_up?: string | null; priority?: string; follow_up_method?: string | null }) =>
     void action.run(supabase.from('opportunities').update(patch).eq('id', lead.id));
   const setFollowUp = (value: string | null) => { if (follow.current) follow.current.open = false; save({ next_follow_up: value }); };
-  const log = (kind: 'note' | 'call' | 'email') => {
-    if (type.current) type.current.value = kind;
+  const addNote = () => {
+    if (type.current) type.current.value = 'note';
     note.current?.focus();
   };
+  const [asking, setAsking] = useState<{ channel: 'call' | 'email'; draft: Draft; error?: string }>();
+  const ask = (channel: 'call' | 'email') => canEdit && setAsking({ channel, draft: { note: '', next: channel, followUp: '' } });
+  async function saveContact(c: Contact) {
+    const { error } = await logContact(lead.id, today, c);
+    if (error) { setAsking({ channel: c.channel, draft: c, error: `${error.message}. Your notes are still here.` }); return; }
+    setAsking(undefined);
+    await client.invalidateQueries();
+  }
   const dayIn = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date(iso));
   const quiet = quietDays({ lastContact: lead.last_contact_at ? dayIn(lead.last_contact_at) : null, created: dayIn(lead.created_at) }, today);
   const heat = HEAT[heatOf(quiet)];
@@ -63,10 +73,10 @@ export function LeadPane({ data, lead, stages, onBack }: { data: WorkspaceData; 
       </header>
 
       <div className="flex flex-wrap gap-2">
-        {lead.contacts?.phone && <a className="btn btn-primary" href={`tel:${lead.contacts.phone}`} onClick={() => canEdit && log('call')}>Call</a>}
-        {lead.contacts?.email && <a className="btn btn-secondary" href={`mailto:${lead.contacts.email}`} onClick={() => canEdit && log('email')}>Email</a>}
+        {lead.contacts?.phone && <a className="btn btn-primary" href={`tel:${lead.contacts.phone}`} onClick={() => ask('call')}>Call</a>}
+        {lead.contacts?.email && <a className="btn btn-secondary" href={`mailto:${lead.contacts.email}`} onClick={() => ask('email')}>Email</a>}
         {canEdit && <>
-          <button type="button" className="btn btn-secondary" onClick={() => log('note')}>Add note</button>
+          <button type="button" className="btn btn-secondary" onClick={addNote}>Add note</button>
           <details ref={follow} className="relative">
             <summary className="btn btn-secondary list-none">Set follow-up</summary>
             <div className="panel absolute left-0 z-10 mt-2 w-60 space-y-1 p-2 shadow-xl">
@@ -157,13 +167,15 @@ export function LeadPane({ data, lead, stages, onBack }: { data: WorkspaceData; 
             <li key={a.id} className="grid grid-cols-[5.75rem_1fr] gap-4">
               <span className="text-muted">{date(a.created_at)}</span>
               <div className="min-w-0">
-                <p className="font-medium">{TYPES[a.type as keyof typeof TYPES]} <span className="font-normal text-muted">by {who(a.actor_id)}</span></p>
+                <p className="font-medium">{TYPES[a.type as keyof typeof TYPES]}{a.type !== 'system' && a.outcome === 'no_reply' && (a.type === 'email' ? ', no reply' : ', no answer')} <span className="font-normal text-muted">by {who(a.actor_id)}</span></p>
                 <p className="break-words whitespace-pre-wrap text-muted">{a.body}</p>
               </div>
             </li>
           ))}
         </ol>
       </section>
+      {asking && <ContactDialog key={asking.error ?? 'new'} name={lead.name} channel={asking.channel} today={today} closed={lead.kind !== 'open'}
+        initial={asking.draft} error={asking.error} onSave={(c) => void saveContact(c)} onCancel={() => setAsking(undefined)} />}
     </article>
   );
 }

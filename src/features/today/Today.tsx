@@ -6,6 +6,7 @@ import { rankOf } from '../../lib/permissions';
 import { must, supabase } from '../../lib/supabase';
 import { Confetti } from '../deck/Confetti';
 import { Deck, type Card, type Outcome } from '../deck/Deck';
+import { logContact } from '../deck/log';
 import { buildQueue, channelFor, type DeckLead } from '../deck/rules';
 import { DAILY_GOAL, useStats } from '../deck/stats';
 import { money } from '../leads/format';
@@ -58,16 +59,17 @@ export function Today(data: WorkspaceData) {
     let text = 'Back tomorrow.';
     if (card.type === 'task') {
       const set = (patch: { completed_at?: string | null; due_date?: string | null }) => supabase.from('tasks').update(patch).eq('id', card.id);
-      if (outcome.kind === 'done') { call = set({ completed_at: new Date().toISOString() }); back = () => set({ completed_at: null }); text = '+10. Nice one.'; }
+      if (outcome.kind === 'done') {
+        if (outcome.note.trim() && card.leadId) {
+          const noted = await supabase.from('activities').insert({ organisation_id: orgId, opportunity_id: card.leadId, type: 'note', body: outcome.note.trim() });
+          if (noted.error) { setFailed(noted.error.message); return false; }
+        }
+        call = set({ completed_at: new Date().toISOString() }); back = () => set({ completed_at: null }); text = '+10. Nice one.';
+      }
       else { call = set({ due_date: tomorrow }); back = () => set({ due_date: card.due }); }
     } else if (outcome.kind === 'contact') {
-      const { result, channel, next } = outcome;
-      const wait = { spoke: 3, no_reply: 1, booked: 2, won: 0 }[result];
-      call = supabase.rpc('log_outcome', {
-        p_lead: card.id, p_channel: channel, p_outcome: result === 'no_reply' ? 'no_reply' : channel === 'email' ? 'sent' : 'spoke',
-        p_note: '', p_method: next, p_follow_up: addDays(today, wait),
-        p_move: result === 'booked' ? 'next' : result === 'won' ? 'won' : 'none',
-      });
+      const { result } = outcome;
+      call = logContact(card.id, today, outcome);
       // at the last open stage there is nowhere further to move, so no bonus
       const lastStage = stages.filter((s) => s.kind === 'open').at(-1)?.id === rows.find((l) => l.id === card.id)?.stage_id;
       text = result === 'won' ? '+50. That is how it’s done!' : result === 'booked' ? (lastStage ? '+10. Booked in.' : '+50. Moved forward.')

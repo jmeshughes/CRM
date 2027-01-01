@@ -2,6 +2,8 @@ import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { money } from '../leads/format';
 import { addDays } from '../leads/queue';
+import type { Contact, Result } from './log';
+import { ContactDialog, TaskDialog, type Draft } from './LogDialog';
 import { channelFor, HEAT, heatOf, opener, preference, quietDays, whyNow, type Channel, type DeckLead } from './rules';
 
 export type Card =
@@ -10,8 +12,8 @@ export type Card =
 
 export type Outcome =
   | { kind: 'later' }
-  | { kind: 'done' }
-  | { kind: 'contact'; channel: Channel; result: 'spoke' | 'no_reply' | 'booked' | 'won'; next: Channel };
+  | { kind: 'done'; note: string }
+  | ({ kind: 'contact' } & Contact);
 
 type Exit = 'right' | 'left' | 'up';
 const AWAY: Record<Exit, string> = {
@@ -28,32 +30,45 @@ export function Deck({ cards, today, currency, base, onOutcome, empty }: {
   const card = cards[0];
   const [drag, setDrag] = useState<{ x: number; y: number }>();
   const [exit, setExit] = useState<{ id: string; to: Exit }>();
-  const [asking, setAsking] = useState<{ id: string; channel: Channel }>();
-  const [next, setNext] = useState<{ id: string; channel: Channel }>();
+  /** the pop-up keeps its own copy of the card, so a background refresh cannot swap it mid-note */
+  const [asking, setAsking] = useState<{ card: Card; channel: Channel; draft: Draft; error?: string }>();
   const start = useRef({ x: 0, y: 0 });
   const busy = useRef(false);
 
-  if (!card) return <>{empty}</>;
-  const editable = card.type === 'task' || card.canEdit;
-  const channel = card.type === 'lead' ? channelFor(card.lead) : null;
-  const question = asking?.id === card.id ? asking.channel : null;
-  const nextChannel = next?.id === card.id ? next.channel : (question ?? channel ?? 'call');
-
-  async function commit(to: Exit, outcome: Outcome) {
-    if (busy.current || !card) return;
+  async function commit(target: Card, to: Exit, outcome: Outcome) {
+    if (busy.current) return false;
     busy.current = true;
-    setAsking(undefined);
     setDrag(undefined);
-    setExit({ id: card.id, to });
+    setExit({ id: target.id, to });
     await new Promise((r) => setTimeout(r, calm() ? 0 : 330)); // let the card fly first
-    await onOutcome(card, outcome);
+    const saved = await onOutcome(target, outcome);
     setExit(undefined); // if saving failed the card comes back, with the error above it
     busy.current = false;
+    return saved;
   }
-  const ask = (c: Channel) => editable && setAsking({ id: card.id, channel: c });
-  const later = () => void commit('left', { kind: 'later' });
-  const contact = (result: 'spoke' | 'no_reply' | 'booked' | 'won', to: Exit) =>
-    void commit(to, { kind: 'contact', channel: question!, result, next: nextChannel });
+
+  /** if saving fails, the pop-up comes back with everything still typed in */
+  async function save(outcome: Outcome, to: Exit, draft: Draft) {
+    const open = asking!;
+    setAsking(undefined);
+    if (!(await commit(open.card, to, outcome))) setAsking({ ...open, draft, error: 'That did not save. Your notes are still here, so try again.' });
+  }
+
+  const dialog = !asking ? null : asking.card.type === 'task'
+    ? <TaskDialog title={asking.card.title} initial={asking.draft.note} error={asking.error} onCancel={() => setAsking(undefined)}
+        onSave={(note) => void save({ kind: 'done', note }, 'right', { ...asking.draft, note })} />
+    : <ContactDialog name={asking.card.lead.name} channel={asking.channel} today={today} initial={asking.draft} error={asking.error}
+        onCancel={() => setAsking(undefined)}
+        onSave={(c) => void save({ kind: 'contact', ...c }, c.result === 'no_reply' ? 'left' : c.result === 'spoke' ? 'right' : 'up', c)} />;
+
+  if (!card) return <>{empty}{dialog}</>;
+  const editable = card.type === 'task' || card.canEdit;
+  const channel = card.type === 'lead' ? channelFor(card.lead) : null;
+
+  const ask = (c: Channel, result?: Result) => editable && setAsking({ card, channel: c, draft: { result, note: '', next: c, followUp: '' } });
+  const later = () => void commit(card, 'left', { kind: 'later' });
+  /** only a task tied to a lead has somewhere to keep a note */
+  const done = () => (card.type === 'task' && card.leadId ? ask('call') : void commit(card, 'right', { kind: 'done', note: '' }));
 
   const lean = !drag ? '' : drag.y < -60 && Math.abs(drag.y) > Math.abs(drag.x) ? 'up' : drag.x > 40 ? 'right' : drag.x < -40 ? 'left' : '';
   const stamp = { up: ['Big win', 'var(--color-mint)'], right: ['Done', 'var(--color-lime)'], left: ['Tomorrow', '#c5c9ff'] } as const;
@@ -72,8 +87,8 @@ export function Deck({ cards, today, currency, base, onOutcome, empty }: {
     const up_ = y < -110 && Math.abs(y) > Math.abs(x);
     if (x < -100 && !up_) later();
     else if (up_ || x > 100) {
-      if (card.type === 'task') void commit('right', { kind: 'done' });
-      else if (channel) ask(channel);
+      if (card.type === 'task') done();
+      else if (channel) ask(channel, up_ ? 'booked' : undefined);
     }
   };
 
@@ -130,30 +145,11 @@ export function Deck({ cards, today, currency, base, onOutcome, empty }: {
       </div>
 
       {!editable ? <Link className={`${button} bg-white text-navy`} to={`${base}/leads/${card.id}`}>Open lead</Link>
-        : question ? (
-          <div className="enter space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
-              <span>How did it go?</span>
-              <span className="flex items-center gap-2">Next time
-                {(['call', 'email'] as const).map((c) => (
-                  <button key={c} type="button" aria-pressed={nextChannel === c} onClick={() => setNext({ id: card.id, channel: c })}
-                    className={`h-11 rounded-full px-4 ${nextChannel === c ? 'bg-white text-navy' : 'bg-cobalt text-white'}`}>{word(c)}</button>
-                ))}
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <button type="button" className={`${button} bg-cobalt text-white`} onClick={() => contact('no_reply', 'left')}>No reply</button>
-              <button type="button" className={`${button} bg-lime text-navy`} onClick={() => contact('spoke', 'right')}>{question === 'email' ? 'Sent it' : 'Spoke to them'}</button>
-              <button type="button" className={`${button} bg-mint text-navy`} onClick={() => contact('booked', 'up')}>Booked next step</button>
-              <button type="button" className={`${button} bg-white text-navy`} onClick={() => contact('won', 'up')}>Won the deal</button>
-            </div>
-            <button type="button" className="block min-h-7 w-full text-muted-navy underline" onClick={() => setAsking(undefined)}>Back</button>
-          </div>
-        ) : (
+        : (
           <div className="grid grid-cols-[1fr_1.7fr_1fr] gap-2.5">
             <button type="button" className={`${button} bg-cobalt text-white`} onClick={later}>Later</button>
             {card.type === 'task'
-              ? <button type="button" className={`${button} col-span-2 bg-lime text-lg text-navy`} onClick={() => void commit('right', { kind: 'done' })}>Done</button>
+              ? <button type="button" className={`${button} col-span-2 bg-lime text-lg text-navy`} onClick={done}>Done</button>
               : link ? <>
                 <a className={`${button} bg-lime text-lg text-navy`} href={link(channel!)} onClick={() => ask(channel!)}>{word(channel!)} {card.lead.first}</a>
                 {hasOther && <a className={`${button} bg-white text-navy`} href={link(other)} onClick={() => ask(other)}>{word(other)} instead</a>}
@@ -164,6 +160,7 @@ export function Deck({ cards, today, currency, base, onOutcome, empty }: {
         {card.type === 'task' ? 'Swipe right when done, left for tomorrow.' : 'Swipe right or up when you have been in touch, left for tomorrow.'}
         <span className="sr-only"> The buttons do the same as swiping. Tomorrow is {addDays(today, 1)}.</span>
       </p>
+      {dialog}
     </div>
   );
 }
