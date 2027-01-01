@@ -113,7 +113,7 @@ export function Overview(data: WorkspaceData) {
               <section className={`${tile} bg-cobalt text-white`}>
                 <h2 className="text-2xl font-extrabold">Leaderboard</h2>
                 <p className="mt-1">The race starts when a second person joins.</p>
-                {(role === 'owner' || role === 'admin') && <Link to={`${base}/team`} className="btn mt-4 bg-white text-navy">Invite a colleague</Link>}
+                {(role === 'owner' || role === 'admin') && <Link to={`${base}/team#invite`} className="btn mt-4 bg-white text-navy">Invite a colleague</Link>}
               </section>
             } />
             <section className={`${tile} bg-surface text-ink`}>
