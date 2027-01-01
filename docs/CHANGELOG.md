@@ -32,3 +32,4 @@ shadcn/ui and React Hook Form; profile and organisation settings screens; sideba
 - Calendar on the Overview page, replacing the "Your week" chart (week and month) with colours by type, drag to reschedule, meetings as a follow-up method and optional times.
 - A gong and full-screen celebration when a deal is won (can be muted), a combo counter, a one-hour power hour timer and six badges.
 - Team challenges with a prize, head-to-head for the day, reactions and comments on wins, a monthly money target and levels. Migration `team_fun`; isolation checks in `supabase/tests/team_fun.sql` passed on staging with no failures.
+- Removed the "Just happened" list from Today; team wins stay on Overview and Team.

@@ -17,7 +17,6 @@ import { useLeads } from '../leads/queries';
 import { addDays } from '../leads/queue';
 import type { WorkspaceData } from '../organisations/WorkspaceRoute';
 import { TaskList } from '../tasks/TaskList';
-import { describeWin, useTeamWins } from '../wins/queries';
 
 type Undo = () => PromiseLike<{ error: { message: string } | null }>;
 
@@ -27,7 +26,6 @@ export function Today(data: WorkspaceData) {
   const client = useQueryClient();
   const { rows, stages, isPending, error } = useLeads(data);
   const stats = useStats(orgId, userId, timezone);
-  const wins = useTeamWins(orgId);
   const today = stats.today;
   const tasks = useQuery({
     queryKey: ['tasks', orgId, userId, 'due'],
@@ -110,7 +108,6 @@ export function Today(data: WorkspaceData) {
   const slots = Math.max(DAILY_GOAL, Math.min(stats.marks.length, 12));
   const marks = [...stats.marks].reverse();
   const colour = (mark: string | undefined) => !mark ? 'bg-dot' : mark === 'won' || mark === 'advanced' ? 'bg-mint' : 'bg-lime';
-  const recent = (wins.data ?? []).slice(0, 3);
 
   return (
     <div className="mx-auto flex w-full max-w-[68.75rem] flex-col gap-8 px-4 py-5 text-white xl:flex-row xl:items-start xl:px-8">
@@ -155,10 +152,6 @@ export function Today(data: WorkspaceData) {
               </li>
             ))}
           </ul>
-        </>}
-        {recent.length > 0 && <>
-          <h2 className="text-xl font-extrabold">Just happened</h2>
-          <ul className="space-y-2">{recent.map((w) => <li key={w.activity_id} className="rounded-2xl bg-night px-4 py-3">{describeWin(w, currency)}</li>)}</ul>
         </>}
         <div className="rounded-[1.75rem] bg-surface p-5 text-ink"><TaskList data={data} canAdd={rankOf(role) >= 20} /></div>
       </aside>
