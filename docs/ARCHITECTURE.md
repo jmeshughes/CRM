@@ -42,9 +42,9 @@ Features import from `lib` and `components`, not from each other's internals.
 
 ## UI direction
 - Quiet and dense, closer to Linear and Attio than to a metrics dashboard.
-- Warm-neutral greys, one accent set by a CSS variable, status shown with colour **and** text.
-- Inter; 14px body, 13px tables, 20px page titles.
-- 1px borders, 6px radius, shadows only on overlays.
+- Black, white and #F4F4F4; status shown with text, not colour alone.
+- Geist; 15px body, 34px page titles.
+- Grouped white panels, 16px radius, pill buttons, no shadows.
 - Table rows open a side panel, with a full detail page one click further.
 - Ctrl/Cmd+K search and quick create; collapsible sidebar; bottom bar on phones.
 - On phones the board becomes a stage-filtered list with a "Move to" menu.

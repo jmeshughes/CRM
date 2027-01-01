@@ -6,8 +6,9 @@ import { Forgot, ResetPassword, SignIn, SignUp } from '../features/auth/AuthPage
 import { MfaChallenge } from '../features/auth/Mfa';
 import { Home } from '../features/organisations/Home';
 import { Workspace } from '../features/organisations/Workspace';
-import { appName, must, supabase } from '../lib/supabase';
-import { ActionForm, Card, Centred } from './ui';
+import { must, supabase } from '../lib/supabase';
+import { Shell } from './Shell';
+import { ActionForm, AuthLayout, Section } from './ui';
 
 const INVITE = 'pending-invite';
 
@@ -16,15 +17,17 @@ function AcceptInvite({ token }: { token: string }) {
   const client = useQueryClient();
   const clear = () => sessionStorage.removeItem(INVITE);
   return (
-    <Card title="You have been invited">
+    <Section title="You have been invited">
+      <div className="space-y-3 p-4">
       <ActionForm submit="Join workspace" action={async () => {
         const id = must(await supabase.rpc('accept_invitation', { p_token: token }));
         clear();
         await client.invalidateQueries();
         navigate(`/o/${id}`);
       }}><p>Join using the account you are signed in with.</p></ActionForm>
-      <button type="button" onClick={() => { clear(); navigate('/'); }}>Not now</button>
-    </Card>
+      <button type="button" className="btn btn-secondary w-full" onClick={() => { clear(); navigate('/'); }}>Not now</button>
+      </div>
+    </Section>
   );
 }
 
@@ -55,7 +58,7 @@ export function App() {
     return () => data.subscription.unsubscribe();
   }, [client, refreshLevel]);
 
-  if (session === undefined) return <Centred><p>Loading…</p></Centred>;
+  if (session === undefined) return <AuthLayout title="Loading…"><div className="h-11 animate-pulse rounded-full bg-canvas" /></AuthLayout>;
   if (!session) {
     return (
       <Routes>
@@ -65,17 +68,13 @@ export function App() {
       </Routes>
     );
   }
-  if (!level) return <Centred><p>Loading…</p></Centred>;
+  if (!level) return <AuthLayout title="Loading…"><div className="h-11 animate-pulse rounded-full bg-canvas" /></AuthLayout>;
   if (level.next === 'aal2' && level.current !== 'aal2') return <MfaChallenge onDone={() => void refreshLevel()} />;
 
   const userId = session.user.id;
   const invite = sessionStorage.getItem(INVITE);
   return (
-    <div className="mx-auto max-w-2xl space-y-4 px-4 py-6">
-      <header className="flex items-center justify-between">
-        <strong>{appName}</strong>
-        <button type="button" onClick={() => void supabase.auth.signOut()}>Sign out</button>
-      </header>
+    <Shell userId={userId} email={session.user.email ?? ''}>
       {invite && <AcceptInvite token={invite} />}
       <Routes>
         <Route path="/" element={<Home userId={userId} />} />
@@ -83,6 +82,6 @@ export function App() {
         <Route path="/o/:orgId" element={<Workspace userId={userId} hasMfa={level.current === 'aal2'} onMfa={() => void refreshLevel()} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </div>
+    </Shell>
   );
 }

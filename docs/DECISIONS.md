@@ -16,3 +16,6 @@ Approved by the project owner, including the Phase 0 simplifications.
 Confirmed: the code is owned by the project author, a web developer building it in spare time.
 
 Open questions: PHASE_0_REVIEW.md, section 7.
+
+## Design direction (owner, 1 January 2027)
+Apple-inspired: black, white and #F4F4F4, Geist (self-hosted). Light theme only for now; dark mode still to do. Lucide icons. shadcn/ui not yet added.

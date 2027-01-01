@@ -1,8 +1,29 @@
 @import "tailwindcss";
-:root { --accent: #3f4fb8; color-scheme: light dark; }
-body { @apply bg-stone-50 text-sm text-stone-900 dark:bg-stone-950 dark:text-stone-100; }
-input, select { @apply w-full rounded-md border border-stone-300 bg-white px-3 py-2 dark:border-stone-700 dark:bg-stone-900; }
-button { @apply cursor-pointer rounded-md px-3 py-2 font-medium disabled:cursor-default disabled:opacity-50; }
-button[type="submit"] { background: var(--accent); color: white; }
-button[type="button"] { @apply border border-stone-300 dark:border-stone-700; }
-a { @apply underline underline-offset-2; }
+@import "@fontsource-variable/geist";
+
+@theme {
+  --font-sans: "Geist Variable", -apple-system, "Segoe UI", sans-serif;
+  --color-canvas: #f4f4f4;
+  --color-ink: #000000;
+  --color-surface: #ffffff;
+  --color-muted: #6b6b6b;
+  --color-line: #e4e4e4;
+  --color-danger: #c4161c;
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  body { @apply bg-canvas text-ink text-[15px] leading-normal antialiased; }
+  button, select, a { @apply cursor-pointer; }
+  :focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+}
+
+@layer components {
+  .field { @apply h-11 w-full rounded-xl border border-transparent bg-canvas px-3.5 transition-colors focus:border-ink focus:bg-surface focus:outline-none; }
+  .btn { @apply inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 font-medium transition-colors disabled:cursor-default disabled:opacity-40; }
+  .btn-primary { @apply bg-ink text-surface hover:bg-ink/80; }
+  .btn-secondary { @apply bg-canvas text-ink hover:bg-line; }
+  .btn-small { @apply h-9 px-4 text-sm; }
+  .panel { @apply rounded-2xl bg-surface; }
+  .link { @apply font-medium underline-offset-4 hover:underline; }
+}
