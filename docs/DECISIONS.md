@@ -42,3 +42,6 @@ Replaces "B. Focus". A swipe deck with a game feel, chosen by the owner from moc
 | D23 | Email and calendar sync not built; needs Google or Microsoft app registration | Owner to decide |
 | D24 | Reminders show only while Filead is open | No extra service or cost |
 | D19 | Power hour best score and mute are kept on the device, not the database | Personal, low value, no new data to protect |
+
+## D25: One Tools page, and quotes hidden
+The owner did not notice or understand the top tabs, so secondary pages moved to a Tools page with plain descriptions. Email templates are suggested by where the lead is. Quotes and the price list are hidden behind `QUOTES` in `src/config/features.ts` until wanted; tables, functions and existing public quote links are unchanged.

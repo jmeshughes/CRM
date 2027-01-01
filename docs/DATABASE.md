@@ -60,3 +60,5 @@ Tests: `contacts_templates_lost.sql`, `stages_playbooks.sql`, `quotes_booking.sq
 
 ## Follow-up time and meetings
 `opportunities.next_follow_up_time` (optional) is cleared by trigger when there is no date. `follow_up_method` allows call, email or meeting. `log_outcome` takes `p_time`. Tests: `supabase/tests/meetings_and_times.sql`.
+
+`email_templates.use_when` (new, no_reply, stage, any) and `stage_id` (composite key to the business's own stage, cleared if the stage is deleted) decide which template a lead is offered.

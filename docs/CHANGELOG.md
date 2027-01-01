@@ -1,4 +1,9 @@
 # Changelog
+## 1 January 2027 (simpler layout)
+- The top tabs are gone. Pipeline has its own sidebar button and everything else is under Tools, with a line on what each does.
+- "Quick shots" is now Email templates. Each lead is offered the one that fits: new, no answer, or a chosen stage.
+- "Playbooks" are now follow-up plans and the "graveyard" is now Lost deals.
+- Quotes and the price list are hidden (switch in `src/config/features.ts`). Nothing was deleted.
 ## 1 January 2027 (Phase 1)
 - Created Supabase project `crm-staging` (London).
 - Migration `foundation_tenancy`: organisations, profiles, memberships, invitations, roles, permissions, audit log, RLS.
