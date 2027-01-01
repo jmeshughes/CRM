@@ -7,7 +7,8 @@ Added the same day: weekly team leaderboard and client forms (brought forward fr
 Forms still to do: sending from inside Filead. (needs Resend), CAPTCHA, deleting replies on request, file uploads.
 Still to do there: adjustable daily goal, document versions, malware scanning, a team wins feed older than 30 days.
 
-Phase 2 still to do: CSV import, duplicate warnings, pipeline and stage editing, editing contact details, archive and bulk actions, filters and saved views, tags and custom fields, companies page, paging past 1,000 leads.
+CSV import built 1 January 2027 (adds one lead at a time, skips ones already there).
+Phase 2 still to do: duplicate warnings when adding by hand, pipeline and stage editing, editing contact details, archive and bulk actions, filters and saved views, tags and custom fields, companies page, paging past 1,000 leads.
 Phase 1 still to do: shadcn/ui, profile and organisation settings, pgTAP suite, Playwright tests, CI, linting.
 
 | Phase | Scope | Exit test |

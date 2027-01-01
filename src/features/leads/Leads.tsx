@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Download, Plus } from 'lucide-react';
+import { Download, Plus, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { ActionForm, Alert, Field, Skeleton } from '../../app/ui';
@@ -7,6 +7,7 @@ import { rankOf } from '../../lib/permissions';
 import { must, supabase } from '../../lib/supabase';
 import type { WorkspaceData } from '../organisations/WorkspaceRoute';
 import { csvCell, money, todayIn } from './format';
+import { ImportLeads } from './ImportLeads';
 import { LeadPane } from './LeadPane';
 import { useLeads } from './queries';
 import { LeadRow, SplitView } from './SplitView';
@@ -20,6 +21,7 @@ export function Leads(data: WorkspaceData) {
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState('');
   const adding = params.has('new');
+  const importing = params.has('import');
   const { role, currency, timezone } = org.data!;
   const canEdit = rankOf(role) >= 20;
   const canAssign = rankOf(role) >= 30;
@@ -38,13 +40,14 @@ export function Leads(data: WorkspaceData) {
   const selected = rows.find((l) => l.id === leadId) ?? (leadId ? undefined : shown[0]);
 
   return (
-    <SplitView showDetail={!!leadId || (adding && canEdit)}
+    <SplitView showDetail={!!leadId || ((adding || importing) && canEdit)}
       list={<>
         <header className="sticky top-0 z-10 space-y-3 bg-surface px-6 pt-8 pb-3">
           <div className="flex items-center justify-between">
             <h1 className="text-[1.75rem] font-semibold tracking-tight">Leads</h1>
             <div className="flex gap-2">
               {rankOf(role) >= 40 && <button type="button" className="icon-btn" aria-label="Export CSV" title="Export CSV" onClick={exportCsv} disabled={!shown.length}><Download size={18} /></button>}
+              {canEdit && <button type="button" className="icon-btn" aria-label="Import CSV" title="Import CSV" onClick={() => setParams({ import: '' })} disabled={isPending}><Upload size={18} /></button>}
               {canEdit && <button type="button" className="btn btn-primary btn-small" onClick={() => setParams({ new: '' })}><Plus size={16} />Add lead</button>}
             </div>
           </div>
@@ -55,13 +58,16 @@ export function Leads(data: WorkspaceData) {
         {!isPending && !shown.length && <p className="px-6 py-4 text-muted">{rows.length ? 'No leads match.' : 'No leads yet. Add your first one.'}</p>}
         <div className="px-3">
           {shown.map((l) => (
-            <LeadRow key={l.id} selected={l.id === selected?.id && !adding} onSelect={() => navigate(`/o/${orgId}/leads/${l.id}`)}
+            <LeadRow key={l.id} selected={l.id === selected?.id && !adding && !importing} onSelect={() => navigate(`/o/${orgId}/leads/${l.id}`)}
               name={l.name} note={[l.company, l.stageName].filter(Boolean).join(', ')} right={money(l.value, currency)}
               sub={<span className="block text-muted">{ownerName(l.owner_id)}</span>} />
           ))}
         </div>
       </>}
-      detail={adding && canEdit ? (
+      detail={importing && canEdit && !isPending ? (
+          <ImportLeads orgId={orgId} userId={userId} onClose={() => setParams({})}
+            existing={rows.map((l) => ({ name: l.name, company: l.company ?? '', email: l.contacts?.email ?? '' }))} />
+      ) : adding && canEdit ? (
           <div className="enter mx-auto max-w-2xl px-5 py-8 md:px-12">
             <h2 className="mb-5 text-3xl font-semibold tracking-tight">New lead</h2>
             <ActionForm submit="Save lead" action={async (d) => {
