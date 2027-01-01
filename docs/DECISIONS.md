@@ -36,4 +36,9 @@ Replaces "B. Focus". A swipe deck with a game feel, chosen by the owner from moc
 | D16 | General link leads belong to whoever made the link and always create a new contact | Clear attribution; a visitor can never reveal an existing client |
 | D17 | Sales employees may create forms (`forms.manage`) | Owner asked for staff-created forms |
 | D18 | Gong, combo, power hour, badges, challenges, head-to-head, reactions, money target and levels approved by the owner | Make daily use something people want to come back to |
+| D20 | A playbook stops when someone is spoken to; otherwise it sets the next follow-up | Never chase a person who has replied |
+| D21 | Merged leads are archived, not deleted; their files stay put and show on the kept lead | Nothing is lost |
+| D22 | Quotes and bookings use public database functions only, with no table access | Same pattern as forms |
+| D23 | Email and calendar sync not built; needs Google or Microsoft app registration | Owner to decide |
+| D24 | Reminders show only while Filead is open | No extra service or cost |
 | D19 | Power hour best score and mute are kept on the device, not the database | Personal, low value, no new data to protect |

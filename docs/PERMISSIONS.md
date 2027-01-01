@@ -28,4 +28,5 @@
 
 ## Added 1 January 2027
 `forms.manage`: owner, administrator, sales manager, sales employee. Links for a lead need edit access to that lead. Replies are visible to whoever can see the lead. Leaderboard totals are visible to all staff.
+`pipeline.manage` (owner, administrator, sales manager): stages and the price list. Templates and playbooks: all staff read; people edit their own, managers any. Editing or merging a lead needs edit access to it. Quotes follow the lead and cannot be changed once answered. Booking pages belong to one person.
 Setting or removing a team challenge needs `leads.assign` (manager and above). All staff see challenge totals, react to and comment on wins, and can remove their own comment. Head-to-head needs edit access; either person can call it off. A money target is set by its owner and visible to those who can see all leads.

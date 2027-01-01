@@ -10,6 +10,7 @@ import { logContact, type Contact } from '../deck/log';
 import { ContactDialog, type Draft } from '../deck/LogDialog';
 import { HEAT, heatOf, quietDays } from '../deck/rules';
 import { Trail } from '../playbooks/Trail';
+import { LeadQuotes } from '../quotes/LeadQuotes';
 import { WhyLost } from '../graveyard/WhyLost';
 import { QuickShot } from '../templates/QuickShot';
 import { Duplicates, EditContact } from './ContactTools';
@@ -158,6 +159,8 @@ export function LeadPane({ data, lead, leads, stages, onBack }: { data: Workspac
       </div>
 
       {lead.kind === 'open' && <Trail key={`playbook-${lead.id}`} orgId={orgId} leadId={lead.id} canEdit={canEdit} />}
+
+      <LeadQuotes key={`quotes-${lead.id}`} orgId={orgId} leadId={lead.id} currency={currency} email={lead.contacts?.email ?? null} firstName={lead.contacts?.first_name || lead.name} canEdit={canEdit} />
 
       <Documents key={`docs-${lead.id}`} orgId={orgId} leadId={lead.id} canEdit={canEdit} />
 

@@ -35,3 +35,4 @@ shadcn/ui and React Hook Form; profile and organisation settings screens; sideba
 - Removed the "Just happened" list from Today; team wins stay on Overview and Team.
 - Edit a lead's contact details, duplicate warnings with merge, Quick shots (email templates), lost reasons and the Graveyard. Migration `contacts_templates_lost`; isolation checks passed on staging with no failures.
 - Your own pipeline stages (name, emoji, colour, order), playbooks that stop when a lead replies, and reminders before timed follow-ups. Migration `stages_playbooks`; isolation checks passed on staging with no failures.
+- Price list, quotes a client can accept online (with an alert and gong when they do), and a personal booking link. Migration `quotes_booking`; isolation checks passed on staging with no failures.

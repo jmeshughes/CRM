@@ -52,5 +52,11 @@ Projects and briefs wait: a brief is a form submission linked to a client.
 ## Team extras
 `cheers.emoji` (one of three reactions per person per win). Tables `win_comments`, `challenges`, `duels`, `targets`. Functions `toggle_cheer`, `add_comment`, `team_wins`, `challenge_progress`, `start_duel`, `duels_today`, `my_points`. Tests: `supabase/tests/team_fun.sql`.
 
+## CRM tools
+- Contacts and loss: `opportunities.lost_reason`, `merged_into`. Functions `update_contact`, `merge_leads`. Table `email_templates`.
+- Stages and playbooks: `pipeline_stages.emoji`, `colour`; functions `save_stage`, `reorder_stages`, `delete_stage`. Tables `playbooks`, `lead_playbooks`; functions `start_playbook`, `stop_playbook`. A deferred trigger on `activities` moves a playbook on.
+- Quotes and booking: `products`, `quotes` (totals worked out by trigger), `booking_pages`, `bookings`. Functions `get_quote`, `respond_quote`, `get_booking`, `book_slot`.
+Tests: `contacts_templates_lost.sql`, `stages_playbooks.sql`, `quotes_booking.sql`.
+
 ## Follow-up time and meetings
 `opportunities.next_follow_up_time` (optional) is cleared by trigger when there is no date. `follow_up_method` allows call, email or meeting. `log_outcome` takes `p_time`. Tests: `supabase/tests/meetings_and_times.sql`.

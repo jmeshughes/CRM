@@ -14,6 +14,132 @@ export type Database = {
   }
   public: {
     Tables: {
+      booking_pages: {
+        Row: {
+          organisation_id: string
+          user_id: string
+          token: string
+          title: string
+          intro: string
+          days: number[]
+          opens: string
+          closes: string
+          minutes: number
+          active: boolean
+        }
+        Insert: {
+          organisation_id: string
+          user_id?: string
+          token?: string
+          title?: string
+          intro?: string
+          days?: number[]
+          opens?: string
+          closes?: string
+          minutes?: number
+          active?: boolean
+        }
+        Update: {
+          organisation_id?: string
+          user_id?: string
+          token?: string
+          title?: string
+          intro?: string
+          days?: number[]
+          opens?: string
+          closes?: string
+          minutes?: number
+          active?: boolean
+        }
+        Relationships: []
+      }
+      quotes: {
+        Row: {
+          organisation_id: string
+          id: string
+          opportunity_id: string
+          number: number
+          token: string
+          title: string
+          items: Json
+          vat_rate: number
+          note: string
+          expires: string | null
+          subtotal: number
+          total: number
+          status: string
+          opened_at: string | null
+          responded_at: string | null
+          responded_by: string | null
+          created_by: string
+          created_at: string
+        }
+        Insert: {
+          organisation_id: string
+          id?: string
+          opportunity_id: string
+          number?: number
+          token?: string
+          title: string
+          items: Json
+          vat_rate?: number
+          note?: string
+          expires?: string | null
+          subtotal?: number
+          total?: number
+          status?: string
+          opened_at?: string | null
+          responded_at?: string | null
+          responded_by?: string | null
+          created_by?: string
+          created_at?: string
+        }
+        Update: {
+          organisation_id?: string
+          id?: string
+          opportunity_id?: string
+          number?: number
+          token?: string
+          title?: string
+          items?: Json
+          vat_rate?: number
+          note?: string
+          expires?: string | null
+          subtotal?: number
+          total?: number
+          status?: string
+          opened_at?: string | null
+          responded_at?: string | null
+          responded_by?: string | null
+          created_by?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          organisation_id: string
+          id: string
+          name: string
+          price: number
+          created_at: string
+        }
+        Insert: {
+          organisation_id: string
+          id?: string
+          name: string
+          price: number
+          created_at?: string
+        }
+        Update: {
+          organisation_id?: string
+          id?: string
+          name?: string
+          price?: number
+          created_at?: string
+        }
+        Relationships: []
+      }
       lead_playbooks: {
         Row: {
           organisation_id: string
@@ -1114,6 +1240,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      book_slot: { Args: { p_token: string; p_day: string; p_at: string; p_first: string; p_last: string; p_email: string; p_phone: string; p_note: string; p_consent: boolean; p_trap?: string }; Returns: undefined }
+      get_booking: { Args: { p_token: string }; Returns: Json }
+      respond_quote: { Args: { p_token: string; p_accept: boolean; p_name: string; p_total: number }; Returns: undefined }
+      get_quote: { Args: { p_token: string }; Returns: Json }
       stop_playbook: { Args: { p_lead: string }; Returns: undefined }
       start_playbook: { Args: { p_lead: string; p_playbook: string }; Returns: undefined }
       delete_stage: { Args: { p_id: string; p_move_to: string }; Returns: undefined }

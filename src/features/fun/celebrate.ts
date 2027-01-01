@@ -22,5 +22,5 @@ export function gong() {
   setTimeout(() => void audio.close(), 3500);
 }
 
-/** Call when a deal is won, from anywhere. */
-export const celebrate = (amount: string) => window.dispatchEvent(new CustomEvent('filead:won', { detail: amount }));
+/** Call when a deal is won or a quote accepted, from anywhere. */
+export const celebrate = (amount: string, title = 'Deal won!') => window.dispatchEvent(new CustomEvent('filead:won', { detail: { amount, title } }));

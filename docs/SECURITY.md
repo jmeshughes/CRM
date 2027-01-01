@@ -48,3 +48,6 @@ Zod plus database constraints; strict CSP and security headers; no unsanitised H
 - `get_form` and `submit_form` are the only things callable without an account. Tokens are long and random; personal links work once; links can be revoked and forms switched off.
 - Server-side validation of every field, consent required and stored with each reply, hidden bot trap, limits of 20 replies per link per hour and 200 per business per day.
 - Not yet: CAPTCHA, per-visitor limits, retention and deletion of replies, privacy notice (needed before real client data). A deliberate flood could use up a business's daily limit.
+
+## Public pages
+Without an account a visitor can only call `get_form`, `submit_form`, `get_quote`, `respond_quote`, `get_booking` and `book_slot`. Each needs a long random token. Submissions have consent boxes (forms, bookings) and daily limits. Before going live: add bot protection in front of forms and bookings.

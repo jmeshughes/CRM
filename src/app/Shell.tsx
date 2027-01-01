@@ -7,6 +7,7 @@ import { brand } from '../config/brand';
 import { useStats } from '../features/deck/stats';
 import { organisationsQuery } from '../features/organisations/queries';
 import { Reminders } from '../features/reminders/Reminders';
+import { QuoteWatcher } from '../features/quotes/QuoteWatcher';
 import { SearchDialog } from '../features/search/SearchDialog';
 import { must, supabase } from '../lib/supabase';
 import { applyTheme, readTheme } from './theme';
@@ -15,8 +16,8 @@ import { applyTheme, readTheme } from './theme';
 const SECTIONS = [
   { label: 'Overview', icon: LayoutGrid, tabs: [['', 'At a glance'], ['reports', 'Reports']] },
   { label: 'Today', icon: Zap, tabs: [['today', 'Today']] },
-  { label: 'Leads', icon: Users, tabs: [['leads', 'List'], ['pipeline', 'Pipeline'], ['contacts', 'Contacts'], ['quick-shots', 'Quick shots'], ['playbooks', 'Playbooks'], ['graveyard', 'Graveyard']] },
-  { label: 'Forms', icon: FileText, tabs: [['forms', 'Forms']] },
+  { label: 'Leads', icon: Users, tabs: [['leads', 'List'], ['pipeline', 'Pipeline'], ['contacts', 'Contacts'], ['quick-shots', 'Quick shots'], ['playbooks', 'Playbooks'], ['price-list', 'Price list'], ['graveyard', 'Graveyard']] },
+  { label: 'Forms', icon: FileText, tabs: [['forms', 'Forms'], ['booking', 'Booking link']] },
   { label: 'Team', icon: Trophy, tabs: [['wins', 'Leaderboard and wins'], ['recap', 'Your week']] },
 ] as const;
 
@@ -104,6 +105,7 @@ export function Shell({ userId, email, children }: { userId: string; email: stri
         </div>
       </aside>
       <Celebration />
+      {orgId && <QuoteWatcher key={`quotes-${orgId}`} orgId={orgId} userId={userId} currency={orgs.data?.find((o) => o.id === orgId)?.currency ?? 'GBP'} />}
       {orgId && <Reminders key={orgId} orgId={orgId} userId={userId} timezone={timezone} />}
       <main className={`overflow-x-clip ${tabbed ? '[--tabs:3.5rem]' : ''}`}>
         {tabbed && (

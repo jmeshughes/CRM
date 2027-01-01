@@ -8,6 +8,10 @@ import { Contacts } from '../features/contacts/Contacts';
 import { Graveyard } from '../features/graveyard/Graveyard';
 import { Templates } from '../features/templates/Templates';
 import { Playbooks } from '../features/playbooks/Playbooks';
+import { BookingSetup } from '../features/booking/BookingSetup';
+import { PublicBooking } from '../features/booking/PublicBooking';
+import { Products } from '../features/quotes/Products';
+import { PublicQuote } from '../features/quotes/PublicQuote';
 import { Forms } from '../features/forms/Forms';
 import { PublicForm } from '../features/forms/PublicForm';
 import { Leads } from '../features/leads/Leads';
@@ -72,7 +76,9 @@ export function App() {
     return () => data.subscription.unsubscribe();
   }, [client, refreshLevel]);
 
-  // Client forms need no account, whether or not someone is signed in
+  // Client forms, quotes and bookings need no account, whether or not someone is signed in
+  if (location.pathname.startsWith('/q/')) return <Routes><Route path="/q/:token" element={<PublicQuote />} /></Routes>;
+  if (location.pathname.startsWith('/b/')) return <Routes><Route path="/b/:token" element={<PublicBooking />} /></Routes>;
   if (location.pathname.startsWith('/f/')) return <Routes><Route path="/f/:token" element={<PublicForm />} /></Routes>;
 
   if (session === undefined) return <AuthLayout title="Loading…"><div className="h-11 animate-pulse rounded-full bg-canvas" /></AuthLayout>;
@@ -110,6 +116,8 @@ export function App() {
         <Route path="/o/:orgId/reports" element={<WorkspaceRoute {...gate}>{(data) => <Reports {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/quick-shots" element={<WorkspaceRoute {...gate}>{(data) => <Templates {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/playbooks" element={<WorkspaceRoute {...gate}>{(data) => <Playbooks {...data} />}</WorkspaceRoute>} />
+        <Route path="/o/:orgId/price-list" element={<WorkspaceRoute {...gate}>{(data) => <Products {...data} />}</WorkspaceRoute>} />
+        <Route path="/o/:orgId/booking" element={<WorkspaceRoute {...gate}>{(data) => <BookingSetup {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/graveyard" element={<WorkspaceRoute {...gate}>{(data) => <Graveyard {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/team" element={<WorkspaceRoute {...gate}>{(data) => <Team {...data} />}</WorkspaceRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
