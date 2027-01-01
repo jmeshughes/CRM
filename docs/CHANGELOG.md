@@ -22,3 +22,4 @@ shadcn/ui and React Hook Form; profile and organisation settings screens; sideba
 - Fixed a blank page on Windows: two files differed only by capital letters. A test now guards against it.
 - Weekly team leaderboard: points for results, team goal, badges; hidden for one-person businesses.
 - Client forms: builder, general and per-lead links, public page without an account, replies on the lead. Migrations `leaderboard` and `forms`; isolation checks in `supabase/tests/forms_and_leaderboard.sql` passed on staging with no failures.
+- Sidebar grouped into My day, Sales and Team, with icons; "Team" page link renamed "Members".

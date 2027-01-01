@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "@fontsource-variable/bricolage-grotesque/opsz.css";
 
+/* laptop screens without much height */
+@custom-variant short (@media (max-height: 760px));
+
 @theme {
   --font-sans: "Bricolage Grotesque Variable", -apple-system, "Segoe UI", sans-serif;
   /* fixed colours: the deck and navigation */
