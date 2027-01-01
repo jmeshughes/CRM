@@ -6,7 +6,7 @@ import { rankOf } from '../../lib/permissions';
 import { must, supabase } from '../../lib/supabase';
 import { Confetti } from '../deck/Confetti';
 import { Deck, type Card, type Outcome } from '../deck/Deck';
-import { buildQueue, channelFor, type DeckLead } from '../deck/deck';
+import { buildQueue, channelFor, type DeckLead } from '../deck/rules';
 import { DAILY_GOAL, useStats } from '../deck/stats';
 import { money } from '../leads/format';
 import { useLeads } from '../leads/queries';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildQueue, channelFor, heatOf, score, streak, weekStart, whyNow, type DeckLead } from './deck';
+import { buildQueue, channelFor, heatOf, score, streak, weekStart, whyNow, type DeckLead } from './rules';
 
 const lead = (over: Partial<DeckLead>): DeckLead => ({
   id: 'x', name: 'Alex Morgan', first: 'Alex', company: '', value: 100, kind: 'open', owner_id: 'me', stageName: 'Contacted',

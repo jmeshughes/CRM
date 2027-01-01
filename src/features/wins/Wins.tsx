@@ -1,5 +1,5 @@
 import { Alert, Skeleton } from '../../app/ui';
-import { score, weekStart } from '../deck/deck';
+import { score, weekStart } from '../deck/rules';
 import { useStats } from '../deck/stats';
 import { date, money } from '../leads/format';
 import { useAction, useLeads } from '../leads/queries';

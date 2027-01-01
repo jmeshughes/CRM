@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { Alert, Skeleton } from '../../app/ui';
 import { rankOf } from '../../lib/permissions';
 import { supabase } from '../../lib/supabase';
-import { HEAT, heatOf, quietDays } from '../deck/deck';
+import { HEAT, heatOf, quietDays } from '../deck/rules';
 import { money, todayIn } from '../leads/format';
 import { useAction, useLeads } from '../leads/queries';
 import type { WorkspaceData } from '../organisations/WorkspaceRoute';

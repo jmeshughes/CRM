@@ -1,5 +1,5 @@
 import { Alert } from '../../app/ui';
-import { weekStart } from '../deck/deck';
+import { weekStart } from '../deck/rules';
 import { useStats } from '../deck/stats';
 import { date, money } from '../leads/format';
 import { useLeads } from '../leads/queries';

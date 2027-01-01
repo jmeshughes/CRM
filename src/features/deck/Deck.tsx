@@ -2,7 +2,7 @@ import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { money } from '../leads/format';
 import { addDays } from '../leads/queue';
-import { channelFor, HEAT, heatOf, opener, preference, quietDays, whyNow, type Channel, type DeckLead } from './deck';
+import { channelFor, HEAT, heatOf, opener, preference, quietDays, whyNow, type Channel, type DeckLead } from './rules';
 
 export type Card =
   | { type: 'lead'; id: string; lead: DeckLead; biggest: boolean; canEdit: boolean }

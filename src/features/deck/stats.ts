@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { must, supabase } from '../../lib/supabase';
 import { todayIn } from '../leads/format';
-import { score, streak, type Event } from './deck';
+import { score, streak, type Event } from './rules';
 
 export const DAILY_GOAL = 5;
 

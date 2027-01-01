@@ -5,7 +5,7 @@ import { ActionForm, Alert } from '../../app/ui';
 import { rankOf } from '../../lib/permissions';
 import { must, supabase } from '../../lib/supabase';
 import type { WorkspaceData } from '../organisations/WorkspaceRoute';
-import { HEAT, heatOf, quietDays } from '../deck/deck';
+import { HEAT, heatOf, quietDays } from '../deck/rules';
 import { Documents } from '../documents/Documents';
 import { TaskList } from '../tasks/TaskList';
 import { date, money, todayIn } from './format';

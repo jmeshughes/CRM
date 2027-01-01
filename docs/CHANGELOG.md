@@ -18,3 +18,4 @@ shadcn/ui and React Hook Form; profile and organisation settings screens; sideba
 - Migration `follow_up_and_engagement`: follow-up method, last contact, contact outcomes, team cheers. Streak, daily goal, points, team wins, bests and Friday recap.
 - Migration `documents`: private files on each lead (10 MB, listed types) with storage access rules.
 - 19 isolation checks for the new tables, functions and storage passed on staging (`supabase/tests/`).
+- Fixed a blank page on Windows: two files differed only by capital letters. A test now guards against it.
