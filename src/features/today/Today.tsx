@@ -10,6 +10,7 @@ import { logContact } from '../deck/log';
 import { GoalRing } from '../deck/GoalRing';
 import { celebrate } from '../fun/celebrate';
 import { PowerHour } from '../fun/PowerHour';
+import { QuickShot } from '../templates/QuickShot';
 import { buildQueue, channelFor, type DeckLead } from '../deck/rules';
 import { DAILY_GOAL, useStats } from '../deck/stats';
 import { money } from '../leads/format';
@@ -123,7 +124,12 @@ export function Today(data: WorkspaceData) {
         {combo >= 3 && <p key={combo} className="enter chip self-center bg-coral text-lg">🔥 On fire ×{combo}</p>}
         {(failed || error || tasks.error || stats.error) && <div className="rounded-2xl bg-surface p-3"><Alert>{failed || (error ?? tasks.error ?? stats.error)!.message}</Alert></div>}
         {!loading && (
-          <Deck cards={cards} today={today} currency={currency} base={`/o/${orgId}`} onOutcome={onOutcome} empty={
+          <Deck cards={cards} today={today} currency={currency} base={`/o/${orgId}`} onOutcome={onOutcome}
+            extra={(card, emailed) => card.type === 'lead' && card.lead.email
+              ? <QuickShot key={card.id} orgId={orgId} email={card.lead.email} onSent={emailed} className="btn btn-small bg-white/10 text-white"
+                  values={{ first_name: card.lead.first, company: card.lead.company, my_name: data.members.data?.find((m) => m.user_id === userId)?.name ?? '' }} />
+              : null}
+            empty={
             <div className="enter flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
               <p className="text-6xl leading-none font-extrabold text-lime">{rows.length ? 'Day cleared.' : 'No leads yet.'}</p>
               <p className="text-xl">{rows.length ? `${stats.done} done, ${stats.points} points today.` : 'Add your first one and it will be waiting here.'}</p>

@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      email_templates: {
+        Row: {
+          organisation_id: string
+          id: string
+          emoji: string
+          name: string
+          subject: string
+          body: string
+          created_by: string
+          created_at: string
+        }
+        Insert: {
+          organisation_id: string
+          id?: string
+          emoji?: string
+          name: string
+          subject?: string
+          body: string
+          created_by?: string
+          created_at?: string
+        }
+        Update: {
+          organisation_id?: string
+          id?: string
+          emoji?: string
+          name?: string
+          subject?: string
+          body?: string
+          created_by?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       activities: {
         Row: {
           actor_id: string | null
@@ -542,6 +575,8 @@ export type Database = {
       }
       opportunities: {
         Row: {
+          lost_reason: string | null
+          merged_into: string | null
           archived_at: string | null
           closed_at: string | null
           company_id: string | null
@@ -566,6 +601,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          lost_reason?: string | null
+          merged_into?: string | null
           archived_at?: string | null
           closed_at?: string | null
           company_id?: string | null
@@ -589,6 +626,8 @@ export type Database = {
           value?: number
         }
         Update: {
+          lost_reason?: string | null
+          merged_into?: string | null
           archived_at?: string | null
           closed_at?: string | null
           company_id?: string | null
@@ -1015,6 +1054,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      merge_leads: { Args: { p_keep: string; p_drop: string }; Returns: undefined }
+      update_contact: { Args: { p_lead: string; p_first: string; p_last: string; p_email: string; p_phone: string; p_company: string }; Returns: undefined }
       accept_invitation: { Args: { p_token: string }; Returns: string }
       create_invitation: {
         Args: { p_email: string; p_org: string; p_role: string }

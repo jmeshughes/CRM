@@ -6,6 +6,7 @@ import { ActionForm, Alert, Field, Skeleton } from '../../app/ui';
 import { rankOf } from '../../lib/permissions';
 import { must, supabase } from '../../lib/supabase';
 import type { WorkspaceData } from '../organisations/WorkspaceRoute';
+import { duplicatesOf } from './duplicates';
 import { csvCell, money, todayIn } from './format';
 import { ImportLeads } from './ImportLeads';
 import { inOrder, LeadList, type ListLead } from './LeadList';
@@ -21,6 +22,7 @@ export function Leads(data: WorkspaceData) {
   const { leadId } = useParams();
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState('');
+  const [typed, setTyped] = useState({ name: '', company: '', email: '', phone: '' });
   const adding = params.has('new');
   const importing = params.has('import');
   const { role, currency, timezone } = org.data!;
@@ -40,6 +42,7 @@ export function Leads(data: WorkspaceData) {
     URL.revokeObjectURL(url);
   }
 
+  const seen = adding ? duplicatesOf(typed, rows).slice(0, 3) : [];
   const selected = rows.find((l) => l.id === leadId) ?? (leadId ? undefined : inOrder(shown, today)[0]);
 
   return (
@@ -80,7 +83,11 @@ export function Leads(data: WorkspaceData) {
               await client.invalidateQueries();
               navigate(`/o/${orgId}/leads/${id}`);
             }}>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2" onChange={(e) => {
+                const d = new FormData((e.target as HTMLInputElement).form!);
+                const get = (k: string) => String(d.get(k) ?? '');
+                setTyped({ name: `${get('first')} ${get('last')}`, company: get('company'), email: get('email'), phone: get('phone') });
+              }}>
                 <Field label="First name" name="first" maxLength={80} />
                 <Field label="Last name" name="last" maxLength={80} required={false} />
                 <Field label="Email" name="email" type="email" required={false} />
@@ -97,11 +104,17 @@ export function Leads(data: WorkspaceData) {
                   </label>
                 )}
               </div>
+              {seen.length > 0 && (
+                <div role="status" className="rounded-2xl bg-amber p-4 text-navy">
+                  <p className="font-extrabold">👀 Seen this one before?</p>
+                  {seen.map((l) => <button key={l.id} type="button" className="link block" onClick={() => navigate(`/o/${orgId}/leads/${l.id}`)}>#{l.reference} {l.name}{l.company && `, ${l.company}`}. Open it instead</button>)}
+                </div>
+              )}
             </ActionForm>
           </div>
 
       ) : selected
-        ? <LeadPane key={selected.id} data={data} lead={selected} stages={stages} onBack={() => navigate(`/o/${orgId}/leads`)} />
+        ? <LeadPane key={selected.id} data={data} lead={selected} leads={rows} stages={stages} onBack={() => navigate(`/o/${orgId}/leads`)} />
         : !isPending && <p className="p-12 text-muted">{leadId ? 'This lead is not available.' : 'Select a lead to see it here.'}</p>} />
   );
 }

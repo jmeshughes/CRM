@@ -9,6 +9,9 @@ import { celebrate } from '../fun/celebrate';
 import { logContact, type Contact } from '../deck/log';
 import { ContactDialog, type Draft } from '../deck/LogDialog';
 import { HEAT, heatOf, quietDays } from '../deck/rules';
+import { WhyLost } from '../graveyard/WhyLost';
+import { QuickShot } from '../templates/QuickShot';
+import { Duplicates, EditContact } from './ContactTools';
 import { Documents } from '../documents/Documents';
 import { LeadForms } from '../forms/LeadForms';
 import { TaskList } from '../tasks/TaskList';
@@ -22,7 +25,7 @@ type Stage = ReturnType<typeof useLeads>['stages'][number];
 const TYPES = { note: 'Note', call: 'Call', email: 'Email', meeting: 'Meeting', system: 'Update' } as const;
 
 /** Everything about one lead, with the actions you need most at the top. */
-export function LeadPane({ data, lead, stages, onBack }: { data: WorkspaceData; lead: Lead; stages: Stage[]; onBack: () => void }) {
+export function LeadPane({ data, lead, leads, stages, onBack }: { data: WorkspaceData; lead: Lead; leads: Lead[]; stages: Stage[]; onBack: () => void }) {
   const { org, members, orgId, userId } = data;
   const { role, currency, timezone } = org.data!;
   const canAssign = rankOf(role) >= 30;
@@ -80,6 +83,9 @@ export function LeadPane({ data, lead, stages, onBack }: { data: WorkspaceData; 
       <div className="flex flex-wrap gap-2">
         {lead.contacts?.phone && <a className="btn btn-primary" href={`tel:${lead.contacts.phone}`} onClick={() => ask('call')}>Call</a>}
         {lead.contacts?.email && <a className="btn btn-secondary" href={`mailto:${lead.contacts.email}`} onClick={() => ask('email')}>Email</a>}
+        {canEdit && lead.contacts?.email && <QuickShot orgId={orgId} email={lead.contacts.email} onSent={() => ask('email')}
+          values={{ first_name: lead.contacts.first_name, company: lead.company, my_name: members.data?.find((m) => m.user_id === userId)?.name ?? '' }} />}
+        {canEdit && <EditContact lead={lead} />}
         {canEdit && <>
           {lead.follow_up_method === 'meeting' && <button type="button" className="btn btn-secondary" onClick={() => ask('meeting')}>Log meeting</button>}
           <button type="button" className="btn btn-secondary" onClick={addNote}>Add note</button>
@@ -97,6 +103,9 @@ export function LeadPane({ data, lead, stages, onBack }: { data: WorkspaceData; 
         </>}
       </div>
       {action.error && <Alert>{action.error}</Alert>}
+      <Duplicates lead={lead} leads={leads} orgId={orgId} canEdit={canEdit} />
+      {lead.kind === 'lost' && !lead.lost_reason && canEdit && <WhyLost leadId={lead.id} name={lead.name} />}
+      {lead.lost_reason && <p className="font-semibold">🪦 {lead.lost_reason}</p>}
 
       <div>
         <div className="flex gap-1">

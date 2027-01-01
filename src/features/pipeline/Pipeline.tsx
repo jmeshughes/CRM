@@ -2,6 +2,8 @@ import { Link } from 'react-router';
 import { Alert, Skeleton } from '../../app/ui';
 import { rankOf } from '../../lib/permissions';
 import { supabase } from '../../lib/supabase';
+import { useState } from 'react';
+import { WhyLost } from '../graveyard/WhyLost';
 import { celebrate } from '../fun/celebrate';
 import { HEAT, heatOf, quietDays } from '../deck/rules';
 import { money, todayIn } from '../leads/format';
@@ -12,6 +14,7 @@ export function Pipeline(data: WorkspaceData) {
   const { org, members, orgId, userId } = data;
   const { rows: shown, stages, isPending, error } = useLeads(data);
   const action = useAction();
+  const [burying, setBurying] = useState<{ id: string; name: string }>();
   const { role, currency, timezone } = org.data!;
   const today = todayIn(timezone);
   const dayIn = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date(iso));
@@ -25,7 +28,10 @@ export function Pipeline(data: WorkspaceData) {
   const ownerName = (id: string | null) => members.data?.find((m) => m.user_id === id)?.name ?? 'Unassigned';
   const move = (id: string, stage_id: string) => void action.run(supabase.from('opportunities').update({ stage_id }).eq('id', id)).then((ok) => {
     const lead = shown.find((l) => l.id === id);
-    if (ok && lead && lead.stage_id !== stage_id && stages.find((s) => s.id === stage_id)?.kind === 'won') celebrate(money(lead.value, currency));
+    if (!ok || !lead || lead.stage_id === stage_id) return;
+    const kind = stages.find((s) => s.id === stage_id)?.kind;
+    if (kind === 'won') celebrate(money(lead.value, currency));
+    setBurying(kind === 'lost' ? { id, name: lead.name } : undefined);
   });
   const total = shown.filter((l) => l.kind === 'open').reduce((t, l) => t + l.value, 0);
 
@@ -36,6 +42,7 @@ export function Pipeline(data: WorkspaceData) {
         <p className="text-muted-navy">{money(total, currency)} in open leads. The bar shows how warm each deal is. Drag a card to move it.</p>
       </header>
       {(action.error || error) && <div className="rounded-2xl bg-surface p-3"><Alert>{action.error ?? error!.message}</Alert></div>}
+      {burying && <WhyLost key={burying.id} leadId={burying.id} name={burying.name} onDone={() => setBurying(undefined)} />}
       {isPending ? <Skeleton /> : (
         <div className="flex gap-4 overflow-x-auto pb-4">
           {stages.map((s) => {

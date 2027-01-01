@@ -23,9 +23,11 @@ const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const button = 'flex min-h-15 items-center justify-center rounded-full px-3 text-center font-extrabold transition hover:brightness-105 active:scale-[0.98] disabled:opacity-50';
 
 /** One card at a time. Swipe or press a button; the card only leaves once the result is saved. */
-export function Deck({ cards, today, currency, base, onOutcome, empty }: {
+export function Deck({ cards, today, currency, base, onOutcome, empty, extra }: {
   cards: Card[]; today: string; currency: string; base: string;
   onOutcome: (card: Card, outcome: Outcome) => Promise<boolean>; empty: ReactNode;
+  /** more ways to act on the top card; call `emailed` once an email has been opened */
+  extra?: (card: Card, emailed: () => void) => ReactNode;
 }) {
   const card = cards[0];
   const [drag, setDrag] = useState<{ x: number; y: number }>();
@@ -157,6 +159,7 @@ export function Deck({ cards, today, currency, base, onOutcome, empty }: {
               </> : <Link className={`${button} col-span-2 bg-white text-navy`} to={`${base}/leads/${card.id}`}>Add a phone or email</Link>}
           </div>
         )}
+      {editable && extra && <div className="flex flex-wrap justify-center gap-2">{extra(card, () => ask('email'))}</div>}
       <p className="text-center text-sm text-muted-navy">
         {card.type === 'task' ? 'Swipe right when done, left for tomorrow.' : 'Swipe right or up when you have been in touch, left for tomorrow.'}
         <span className="sr-only"> The buttons do the same as swiping. Tomorrow is {addDays(today, 1)}.</span>

@@ -14,7 +14,7 @@ import { applyTheme, readTheme } from './theme';
 const SECTIONS = [
   { label: 'Overview', icon: LayoutGrid, tabs: [['', 'At a glance'], ['reports', 'Reports']] },
   { label: 'Today', icon: Zap, tabs: [['today', 'Today']] },
-  { label: 'Leads', icon: Users, tabs: [['leads', 'List'], ['pipeline', 'Pipeline'], ['contacts', 'Contacts']] },
+  { label: 'Leads', icon: Users, tabs: [['leads', 'List'], ['pipeline', 'Pipeline'], ['contacts', 'Contacts'], ['quick-shots', 'Quick shots'], ['graveyard', 'Graveyard']] },
   { label: 'Forms', icon: FileText, tabs: [['forms', 'Forms']] },
   { label: 'Team', icon: Trophy, tabs: [['wins', 'Leaderboard and wins'], ['recap', 'Your week']] },
 ] as const;

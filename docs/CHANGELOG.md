@@ -33,3 +33,4 @@ shadcn/ui and React Hook Form; profile and organisation settings screens; sideba
 - A gong and full-screen celebration when a deal is won (can be muted), a combo counter, a one-hour power hour timer and six badges.
 - Team challenges with a prize, head-to-head for the day, reactions and comments on wins, a monthly money target and levels. Migration `team_fun`; isolation checks in `supabase/tests/team_fun.sql` passed on staging with no failures.
 - Removed the "Just happened" list from Today; team wins stay on Overview and Team.
+- Edit a lead's contact details, duplicate warnings with merge, Quick shots (email templates), lost reasons and the Graveyard. Migration `contacts_templates_lost`; isolation checks passed on staging with no failures.

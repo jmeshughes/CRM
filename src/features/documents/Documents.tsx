@@ -11,7 +11,11 @@ export function Documents({ orgId, leadId, canEdit }: { orgId: string; leadId: s
   const [error, setError] = useState('');
   const docs = useQuery({
     queryKey: ['documents', leadId],
-    queryFn: async () => must(await supabase.from('documents').select('*').eq('opportunity_id', leadId).order('created_at', { ascending: false })),
+    queryFn: async () => {
+      // files from leads merged into this one stay where they were, and are listed here
+      const merged = must(await supabase.from('opportunities').select('id').eq('merged_into', leadId));
+      return must(await supabase.from('documents').select('*').in('opportunity_id', [leadId, ...merged.map((m) => m.id)]).order('created_at', { ascending: false }));
+    },
   });
   const bucket = supabase.storage.from('documents');
 
