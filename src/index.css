@@ -44,7 +44,7 @@
 @layer base {
   /* Everything is sized in rem, so this one figure sets the scale of the whole app.
      Phones stay at full size: smaller would be hard to tap, and iOS zooms into fields under 16px. */
-  @media (min-width: 768px) { html { font-size: 80%; } }
+  @media (min-width: 768px) { html { font-size: 90%; } }
   body { @apply bg-page text-ink text-[0.9375rem] leading-normal antialiased; }
   button, select, a, summary { @apply cursor-pointer; }
   :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
