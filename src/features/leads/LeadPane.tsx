@@ -11,8 +11,9 @@ import { ContactDialog, type Draft } from '../deck/LogDialog';
 import { HEAT, heatOf, quietDays } from '../deck/rules';
 import { Trail } from '../playbooks/Trail';
 import { LeadQuotes } from '../quotes/LeadQuotes';
+import { QUOTES } from '../../config/features';
 import { WhyLost } from '../graveyard/WhyLost';
-import { QuickShot } from '../templates/QuickShot';
+import { UseTemplate } from '../templates/UseTemplate';
 import { Duplicates, EditContact } from './ContactTools';
 import { Documents } from '../documents/Documents';
 import { LeadForms } from '../forms/LeadForms';
@@ -85,7 +86,7 @@ export function LeadPane({ data, lead, leads, stages, onBack }: { data: Workspac
       <div className="flex flex-wrap gap-2">
         {lead.contacts?.phone && <a className="btn btn-primary" href={`tel:${lead.contacts.phone}`} onClick={() => ask('call')}>Call</a>}
         {lead.contacts?.email && <a className="btn btn-secondary" href={`mailto:${lead.contacts.email}`} onClick={() => ask('email')}>Email</a>}
-        {canEdit && lead.contacts?.email && <QuickShot orgId={orgId} email={lead.contacts.email} onSent={() => ask('email')}
+        {canEdit && lead.contacts?.email && <UseTemplate orgId={orgId} leadId={lead.id} stageId={lead.stage_id} contacted={!!lead.last_contact_at} email={lead.contacts.email} onSent={() => ask('email')}
           values={{ first_name: lead.contacts.first_name, company: lead.company, my_name: members.data?.find((m) => m.user_id === userId)?.name ?? '' }} />}
         {canEdit && <EditContact lead={lead} />}
         {canEdit && <>
@@ -160,7 +161,7 @@ export function LeadPane({ data, lead, leads, stages, onBack }: { data: Workspac
 
       {lead.kind === 'open' && <Trail key={`playbook-${lead.id}`} orgId={orgId} leadId={lead.id} canEdit={canEdit} />}
 
-      <LeadQuotes key={`quotes-${lead.id}`} orgId={orgId} leadId={lead.id} currency={currency} email={lead.contacts?.email ?? null} firstName={lead.contacts?.first_name || lead.name} canEdit={canEdit} />
+      {QUOTES && <LeadQuotes key={`quotes-${lead.id}`} orgId={orgId} leadId={lead.id} currency={currency} email={lead.contacts?.email ?? null} firstName={lead.contacts?.first_name || lead.name} canEdit={canEdit} />}
 
       <Documents key={`docs-${lead.id}`} orgId={orgId} leadId={lead.id} canEdit={canEdit} />
 

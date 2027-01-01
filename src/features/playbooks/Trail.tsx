@@ -19,7 +19,7 @@ export function Trail({ orgId, leadId, canEdit }: { orgId: string; leadId: strin
   const error = action.error ?? running.error?.message ?? playbooks.error?.message;
   return (
     <section className="space-y-3">
-      <h3 className="text-lg font-semibold">Playbook</h3>
+      <h3 className="text-lg font-semibold">Follow-up plan</h3>
       {error && <Alert>{error}</Alert>}
       {row && book ? <>
         <p className="font-semibold">{book.emoji} {book.name}</p>
@@ -32,12 +32,12 @@ export function Trail({ orgId, leadId, canEdit }: { orgId: string; leadId: strin
           ))}
         </ol>
         <p className="text-sm text-muted">It sets the next follow-up for you, and stops as soon as you speak to them.</p>
-        {canEdit && <button type="button" className="btn btn-secondary btn-small" onClick={() => void action.run(supabase.rpc('stop_playbook', { p_lead: leadId }))}>Stop playbook</button>}
+        {canEdit && <button type="button" className="btn btn-secondary btn-small" onClick={() => void action.run(supabase.rpc('stop_playbook', { p_lead: leadId }))}>Stop plan</button>}
       </> : canEdit && playbooks.data?.length ? (
         <div className="flex flex-wrap gap-2">
           {playbooks.data.map((p) => <button key={p.id} type="button" className="btn btn-secondary" onClick={() => void action.run(supabase.rpc('start_playbook', { p_lead: leadId, p_playbook: p.id }))}>{p.emoji} Start {p.name}</button>)}
         </div>
-      ) : <p className="text-muted">No playbook running. <Link className="link" to={`/o/${orgId}/playbooks`}>Set one up</Link></p>}
+      ) : <p className="text-muted">No plan running. <Link className="link" to={`/o/${orgId}/playbooks`}>Set one up</Link></p>}
     </section>
   );
 }

@@ -12,6 +12,7 @@ import { BookingSetup } from '../features/booking/BookingSetup';
 import { PublicBooking } from '../features/booking/PublicBooking';
 import { Products } from '../features/quotes/Products';
 import { PublicQuote } from '../features/quotes/PublicQuote';
+import { Tools } from '../features/tools/Tools';
 import { Forms } from '../features/forms/Forms';
 import { PublicForm } from '../features/forms/PublicForm';
 import { Leads } from '../features/leads/Leads';
@@ -118,6 +119,7 @@ export function App() {
         <Route path="/o/:orgId/playbooks" element={<WorkspaceRoute {...gate}>{(data) => <Playbooks {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/price-list" element={<WorkspaceRoute {...gate}>{(data) => <Products {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/booking" element={<WorkspaceRoute {...gate}>{(data) => <BookingSetup {...data} />}</WorkspaceRoute>} />
+        <Route path="/o/:orgId/tools" element={<WorkspaceRoute {...gate}>{(data) => <Tools {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/graveyard" element={<WorkspaceRoute {...gate}>{(data) => <Graveyard {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/team" element={<WorkspaceRoute {...gate}>{(data) => <Team {...data} />}</WorkspaceRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />

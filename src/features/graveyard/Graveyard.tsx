@@ -24,8 +24,8 @@ export function Graveyard(data: WorkspaceData) {
   return (
     <div className="enter mx-auto w-full max-w-[60rem] space-y-6 px-4 py-6 text-white md:px-8">
       <header>
-        <h1 className="text-4xl font-extrabold">🪦 The graveyard</h1>
-        <p className="text-muted-navy">{lost.length ? `${lost.length} lost, worth ${money(lost.reduce((t, l) => t + l.value, 0), currency)}. Not all of them have to stay here.` : 'Nothing buried here yet. Long may it last.'}</p>
+        <h1 className="text-4xl font-extrabold">🪦 Lost deals</h1>
+        <p className="text-muted-navy">{lost.length ? `${lost.length} lost, worth ${money(lost.reduce((t, l) => t + l.value, 0), currency)}. Some may be worth another go.` : 'No lost deals. Long may it last.'}</p>
       </header>
       {(error || action.error) && <div className="rounded-2xl bg-surface p-3"><Alert>{action.error ?? error!.message}</Alert></div>}
       {isPending && <Skeleton />}

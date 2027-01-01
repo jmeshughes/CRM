@@ -1,6 +1,6 @@
 import { Celebration } from '../features/fun/Celebration';
 import { useQuery } from '@tanstack/react-query';
-import { FileText, LayoutGrid, LogOut, Menu, Moon, Search, Settings, Sun, Trophy, Users, X, Zap } from 'lucide-react';
+import { Columns3, LayoutGrid, LogOut, Menu, Moon, Search, Settings, Sun, Trophy, Users, Wrench, X, Zap } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useMatch, useNavigate } from 'react-router';
 import { brand } from '../config/brand';
@@ -8,17 +8,19 @@ import { useStats } from '../features/deck/stats';
 import { organisationsQuery } from '../features/organisations/queries';
 import { Reminders } from '../features/reminders/Reminders';
 import { QuoteWatcher } from '../features/quotes/QuoteWatcher';
+import { QUOTES } from '../config/features';
 import { SearchDialog } from '../features/search/SearchDialog';
 import { must, supabase } from '../lib/supabase';
 import { applyTheme, readTheme } from './theme';
 
-/** Five places to go. Related pages sit together as tabs. */
+/** Daily places, then everything else on one page where each thing explains itself. */
 const SECTIONS = [
-  { label: 'Overview', icon: LayoutGrid, tabs: [['', 'At a glance'], ['reports', 'Reports']] },
-  { label: 'Today', icon: Zap, tabs: [['today', 'Today']] },
-  { label: 'Leads', icon: Users, tabs: [['leads', 'List'], ['pipeline', 'Pipeline'], ['contacts', 'Contacts'], ['quick-shots', 'Quick shots'], ['playbooks', 'Playbooks'], ['price-list', 'Price list'], ['graveyard', 'Graveyard']] },
-  { label: 'Forms', icon: FileText, tabs: [['forms', 'Forms'], ['booking', 'Booking link']] },
-  { label: 'Team', icon: Trophy, tabs: [['wins', 'Leaderboard and wins'], ['recap', 'Your week']] },
+  { label: 'Overview', icon: LayoutGrid, path: '', also: [] },
+  { label: 'Today', icon: Zap, path: 'today', also: [] },
+  { label: 'Leads', icon: Users, path: 'leads', also: [] },
+  { label: 'Pipeline', icon: Columns3, path: 'pipeline', also: [] },
+  { label: 'Team', icon: Trophy, path: 'wins', also: [] },
+  { label: 'Tools', icon: Wrench, path: 'tools', also: ['forms', 'booking', 'quick-shots', 'playbooks', 'price-list', 'reports', 'graveyard', 'recap', 'contacts'] },
 ] as const;
 
 export function Shell({ userId, email, children }: { userId: string; email: string; children: ReactNode }) {
@@ -52,8 +54,9 @@ export function Shell({ userId, email, children }: { userId: string; email: stri
 
   const base = `/o/${orgId}`;
   const href = (path: string) => (path ? `${base}/${path}` : base);
-  const section = orgId ? SECTIONS.find((x) => x.tabs.some(([path]) => path === page)) : undefined;
-  const tabbed = section && section.tabs.length > 1 ? section : undefined;
+  const section = orgId ? SECTIONS.find((x) => x.path === page || (x.also as readonly string[]).includes(page)) : undefined;
+  /** a page opened from Tools has a way back */
+  const inTools = section?.label === 'Tools' && page !== 'tools';
   return (
     <div className="min-h-dvh md:pl-[14.5rem]">
       <div className="sticky top-0 z-10 flex h-14 items-center gap-2 bg-page px-3 text-white md:hidden">
@@ -79,10 +82,10 @@ export function Shell({ userId, email, children }: { userId: string; email: stri
           </button>
         </>}
         <nav aria-label="Main" className="mt-4 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto" onClick={() => setOpen(false)}>
-          {orgId ? SECTIONS.map(({ label, icon: Icon, tabs }) => {
+          {orgId ? SECTIONS.map(({ label, icon: Icon, path }) => {
             const here = section?.label === label;
             return (
-              <Link key={label} to={href(tabs[0][0])} aria-current={here ? 'page' : undefined}
+              <Link key={label} to={href(path)} aria-current={here ? 'page' : undefined}
                 className={`flex h-12 shrink-0 items-center gap-3 rounded-full px-4 text-lg font-semibold transition-colors ${here ? 'bg-white text-navy' : 'hover:bg-white/10'}`}>
                 <Icon size={20} aria-hidden /><span className="flex-1">{label}</span>
                 {label === 'Leads' && <span className="text-sm opacity-60">{count.data}</span>}
@@ -105,16 +108,13 @@ export function Shell({ userId, email, children }: { userId: string; email: stri
         </div>
       </aside>
       <Celebration />
-      {orgId && <QuoteWatcher key={`quotes-${orgId}`} orgId={orgId} userId={userId} currency={orgs.data?.find((o) => o.id === orgId)?.currency ?? 'GBP'} />}
+      {QUOTES && orgId && <QuoteWatcher key={`quotes-${orgId}`} orgId={orgId} userId={userId} currency={orgs.data?.find((o) => o.id === orgId)?.currency ?? 'GBP'} />}
       {orgId && <Reminders key={orgId} orgId={orgId} userId={userId} timezone={timezone} />}
-      <main className={`overflow-x-clip ${tabbed ? '[--tabs:3.5rem]' : ''}`}>
-        {tabbed && (
-          <nav aria-label={tabbed.label} className="flex h-14 items-end gap-1.5 overflow-x-auto px-3 md:px-4">
-            {tabbed.tabs.map(([path, label]) => (
-              <NavLink key={label} to={href(path)} end={!path}
-                className={({ isActive }) => `flex h-10 shrink-0 items-center rounded-full px-4 font-semibold ${isActive ? 'bg-lime text-navy' : 'bg-white/10 text-white hover:bg-white/20'}`}>{label}</NavLink>
-            ))}
-          </nav>
+      <main className={`overflow-x-clip ${inTools ? '[--tabs:3.5rem]' : ''}`}>
+        {inTools && (
+          <div className="flex h-14 items-end px-3 md:px-4">
+            <Link to={href('tools')} className="flex h-10 items-center rounded-full bg-lime px-4 font-semibold text-navy">← All tools</Link>
+          </div>
         )}
         {children}
       </main>

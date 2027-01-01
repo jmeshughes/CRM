@@ -10,7 +10,7 @@ import { logContact } from '../deck/log';
 import { GoalRing } from '../deck/GoalRing';
 import { celebrate } from '../fun/celebrate';
 import { PowerHour } from '../fun/PowerHour';
-import { QuickShot } from '../templates/QuickShot';
+import { UseTemplate } from '../templates/UseTemplate';
 import { buildQueue, channelFor, type DeckLead } from '../deck/rules';
 import { DAILY_GOAL, useStats } from '../deck/stats';
 import { money } from '../leads/format';
@@ -126,7 +126,7 @@ export function Today(data: WorkspaceData) {
         {!loading && (
           <Deck cards={cards} today={today} currency={currency} base={`/o/${orgId}`} onOutcome={onOutcome}
             extra={(card, emailed) => card.type === 'lead' && card.lead.email
-              ? <QuickShot key={card.id} orgId={orgId} email={card.lead.email} onSent={emailed} className="btn btn-small bg-white/10 text-white"
+              ? <UseTemplate key={card.id} orgId={orgId} leadId={card.id} stageId={rows.find((l) => l.id === card.id)?.stage_id ?? ''} contacted={!!card.lead.lastContact} email={card.lead.email} onSent={emailed} className="btn btn-small bg-white/10 text-white"
                   values={{ first_name: card.lead.first, company: card.lead.company, my_name: data.members.data?.find((m) => m.user_id === userId)?.name ?? '' }} />
               : null}
             empty={

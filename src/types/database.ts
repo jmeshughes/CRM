@@ -196,6 +196,8 @@ export type Database = {
       }
       email_templates: {
         Row: {
+          use_when: string
+          stage_id: string | null
           organisation_id: string
           id: string
           emoji: string
@@ -206,6 +208,8 @@ export type Database = {
           created_at: string
         }
         Insert: {
+          use_when?: string
+          stage_id?: string | null
           organisation_id: string
           id?: string
           emoji?: string
@@ -216,6 +220,8 @@ export type Database = {
           created_at?: string
         }
         Update: {
+          use_when?: string
+          stage_id?: string | null
           organisation_id?: string
           id?: string
           emoji?: string

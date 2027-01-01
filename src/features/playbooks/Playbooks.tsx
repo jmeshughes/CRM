@@ -21,7 +21,7 @@ function Editor({ initial, onSave, onCancel }: { initial?: { emoji: string; name
     <form className="panel space-y-3 p-5" onSubmit={(e) => { e.preventDefault(); onSave(v); }}>
       <div className="flex gap-2">
         <input aria-label="Emoji" maxLength={8} value={v.emoji} onChange={(e) => setV({ ...v, emoji: e.target.value })} className="field w-16! text-center" />
-        <input aria-label="Playbook name" required maxLength={60} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} className="field" />
+        <input aria-label="Plan name" required maxLength={60} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} className="field" />
       </div>
       {v.steps.map((s, i) => (
         <div key={i} className="flex flex-wrap items-center gap-2">
@@ -36,7 +36,7 @@ function Editor({ initial, onSave, onCancel }: { initial?: { emoji: string; name
       ))}
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn btn-secondary btn-small" disabled={v.steps.length >= 10} onClick={() => setV({ ...v, steps: [...v.steps, { day: 3, method: 'call', what: '' }] })}>+ Add a step</button>
-        <button type="submit" className="btn btn-primary btn-small">Save playbook</button>
+        <button type="submit" className="btn btn-primary btn-small">Save plan</button>
         {onCancel && <button type="button" className="btn btn-secondary btn-small" onClick={onCancel}>Cancel</button>}
       </div>
     </form>
@@ -53,8 +53,8 @@ export function Playbooks({ org, orgId, userId }: WorkspaceData) {
   return (
     <div className="enter mx-auto w-full max-w-[60rem] space-y-6 px-4 py-6 text-white md:px-8">
       <header>
-        <h1 className="text-4xl font-extrabold">🎯 Playbooks</h1>
-        <p className="text-muted-navy">A set run of follow-ups. Start one on a lead and the next step lands on your cards by itself. It stops when they reply.</p>
+        <h1 className="text-4xl font-extrabold">🔁 Follow-up plans</h1>
+        <p className="text-muted-navy">Set the chasing once. Start a plan on a lead and the next step lands on your cards by itself. It stops when they reply.</p>
       </header>
       {(playbooks.error || action.error) && <div className="rounded-2xl bg-surface p-3"><Alert>{action.error ?? playbooks.error!.message}</Alert></div>}
       {playbooks.isPending && <Skeleton />}
