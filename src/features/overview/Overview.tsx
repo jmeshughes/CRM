@@ -28,12 +28,12 @@ export function Overview(data: WorkspaceData) {
   const cold = open.filter((l) => heatOf(quietDays(l, today)) === 'cold').sort((a, b) => b.value - a.value);
   const openStages = stages.filter((s) => s.kind === 'open');
   const most = Math.max(1, ...openStages.map((s) => total(open.filter((l) => l.stage_id === s.id))));
-  const tile = 'rounded-[28px] p-6';
+  const tile = 'rounded-[1.75rem] p-6';
   const big = 'text-5xl leading-tight font-extrabold break-words tabular-nums';
   const base = `/o/${orgId}`;
 
   return (
-    <div className="enter mx-auto max-w-[1200px] space-y-4 px-4 py-6 md:px-8">
+    <div className="enter mx-auto max-w-[75rem] space-y-4 px-4 py-6 md:px-8">
       <h1 className="text-4xl font-extrabold text-white">Overview</h1>
       {error && <div className="rounded-2xl bg-surface p-3"><Alert>{error.message}</Alert></div>}
       {isPending ? <Skeleton /> : <>

@@ -37,7 +37,7 @@ export function Pipeline(data: WorkspaceData) {
           {stages.map((s) => {
             const cards = shown.filter((l) => l.stage_id === s.id);
             return (
-              <section key={s.id} aria-label={s.name} className="w-72 shrink-0 rounded-[28px] bg-night p-3"
+              <section key={s.id} aria-label={s.name} className="w-72 shrink-0 rounded-[1.75rem] bg-night p-3"
                 onDragOver={(e) => e.preventDefault()} onDrop={(e) => { const id = e.dataTransfer.getData('text/plain'); if (id) move(id, s.id); }}>
                 <h2 className="flex justify-between px-1 text-lg font-extrabold">{s.name}<span className="text-muted-navy">{cards.length}</span></h2>
                 <p className="px-1 pb-3 text-sm text-muted-navy">{money(cards.reduce((t, l) => t + l.value, 0), currency)}</p>

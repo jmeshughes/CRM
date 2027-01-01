@@ -35,7 +35,7 @@ export function Wins(data: WorkspaceData) {
   ];
 
   return (
-    <div className="enter mx-auto grid max-w-[1100px] gap-8 px-4 py-6 text-white md:px-10 lg:grid-cols-[1.4fr_1fr]">
+    <div className="enter mx-auto grid max-w-[68.75rem] gap-8 px-4 py-6 text-white md:px-10 lg:grid-cols-[1.4fr_1fr]">
       <div className="lg:col-span-2"><Leaderboard orgId={orgId} userId={userId} timezone={timezone} /></div>
       <section className="space-y-3">
         <h1 className="text-4xl font-extrabold">Team wins</h1>

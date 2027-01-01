@@ -17,7 +17,7 @@ export function Contacts({ orgId, userId }: WorkspaceData) {
       {contacts.data?.length === 0 && <div className="panel p-10 text-center text-muted">Contacts appear here when you add leads.</div>}
       {!!contacts.data?.length && (
         <div className="panel overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left">
+          <table className="w-full min-w-[40rem] text-left">
             <thead className="border-b border-line text-sm text-muted">
               <tr>{['Name', 'Company', 'Email', 'Phone'].map((h) => <th key={h} className="px-5 py-3 font-medium">{h}</th>)}</tr>
             </thead>

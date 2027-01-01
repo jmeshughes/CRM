@@ -20,7 +20,7 @@ export function Leaderboard({ orgId, userId, timezone, compact = false }: { orgI
   const won = badges(rows, todayIn(timezone));
 
   return (
-    <section className="rounded-[28px] bg-cobalt p-6 text-white">
+    <section className="rounded-[1.75rem] bg-cobalt p-6 text-white">
       <h2 className="text-2xl font-extrabold">This week’s leaderboard</h2>
       <p className="text-muted-navy">Points for results. Starts again every Monday.</p>
       <ol className="mt-4 space-y-2">

@@ -42,7 +42,10 @@
 }
 
 @layer base {
-  body { @apply bg-page text-ink text-[15px] leading-normal antialiased; }
+  /* Everything is sized in rem, so this one figure sets the scale of the whole app.
+     Phones stay at full size: smaller would be hard to tap, and iOS zooms into fields under 16px. */
+  @media (min-width: 768px) { html { font-size: 80%; } }
+  body { @apply bg-page text-ink text-[0.9375rem] leading-normal antialiased; }
   button, select, a, summary { @apply cursor-pointer; }
   :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 }
@@ -54,9 +57,9 @@
   .btn-secondary { @apply bg-canvas text-ink hover:bg-active; }
   .btn-small { @apply h-9 px-3.5; }
   .panel { @apply rounded-3xl border border-line bg-surface text-ink; }
-  .sheet { @apply overflow-hidden rounded-[28px] bg-surface text-ink; }
+  .sheet { @apply overflow-hidden rounded-[1.75rem] bg-surface text-ink; }
   .chip { @apply rounded-full px-3.5 py-1.5 font-extrabold text-navy; }
-  .deck-card { @apply absolute inset-0 flex flex-col gap-3.5 overflow-hidden rounded-[32px] bg-white p-6 text-navy select-none md:p-9; box-shadow: 0 14px 34px #0005; transition: transform 0.33s cubic-bezier(0.4, 0, 0.6, 1); }
+  .deck-card { @apply absolute inset-0 flex flex-col gap-3.5 overflow-hidden rounded-[2rem] bg-white p-6 text-navy select-none md:p-9; box-shadow: 0 14px 34px #0005; transition: transform 0.33s cubic-bezier(0.4, 0, 0.6, 1); }
   .confetti { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 3px; animation: fall 1.6s ease-in forwards; }
   .link { @apply font-medium underline-offset-4 hover:underline; }
   .icon-btn { @apply inline-flex size-10 items-center justify-center rounded-xl text-muted transition-colors hover:bg-active hover:text-ink; }

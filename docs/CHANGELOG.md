@@ -23,3 +23,4 @@ shadcn/ui and React Hook Form; profile and organisation settings screens; sideba
 - Weekly team leaderboard: points for results, team goal, badges; hidden for one-person businesses.
 - Client forms: builder, general and per-lead links, public page without an account, replies on the lead. Migrations `leaderboard` and `forms`; isolation checks in `supabase/tests/forms_and_leaderboard.sql` passed on staging with no failures.
 - Sidebar cut to five items (Overview, Today, Leads, Forms, Team) with related pages as tabs; Members moved behind the settings cog.
+- Everything 20% smaller on tablet and desktop; phones unchanged.

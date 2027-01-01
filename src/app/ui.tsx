@@ -16,10 +16,10 @@ export function AuthLayout({ title, subtitle, children, footer, embedded = false
   const Tag = embedded ? 'div' : 'main';
   return (
     <Tag className={`flex flex-col items-center justify-center ${embedded ? '' : 'min-h-dvh px-4 py-10'}`}>
-      <div className="w-full max-w-[400px]">
+      <div className="w-full max-w-[25rem]">
         <header className="mb-6 text-center text-white">
           <Mark large />
-          <h1 className="mt-5 text-[28px] leading-tight font-semibold tracking-tight">{title}</h1>
+          <h1 className="mt-5 text-[1.75rem] leading-tight font-semibold tracking-tight">{title}</h1>
           {subtitle && <p className="mt-2 text-muted-navy">{subtitle}</p>}
         </header>
         <div className="panel space-y-4 p-6">{children}</div>
@@ -33,7 +33,7 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-[28px] leading-tight font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight">{title}</h1>
         <p className="text-muted">{subtitle}</p>
       </div>
       {action}
@@ -43,7 +43,7 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
 
 /** A content sheet for screens without a split view. */
 export const Page = ({ children }: { children: ReactNode }) => (
-  <div className="enter p-2 md:p-4"><div className="sheet mx-auto w-full max-w-[1200px] space-y-7 px-5 py-8 md:px-10">{children}</div></div>
+  <div className="enter p-2 md:p-4"><div className="sheet mx-auto w-full max-w-[75rem] space-y-7 px-5 py-8 md:px-10">{children}</div></div>
 );
 
 export function Panel({ title, hint, action, children, id }: {

@@ -105,8 +105,8 @@ export function Today(data: WorkspaceData) {
   const recent = (wins.data ?? []).slice(0, 3);
 
   return (
-    <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-8 px-4 py-5 text-white xl:flex-row xl:items-start xl:px-8">
-      <section aria-label="Your deck" className="mx-auto flex w-full max-w-[580px] min-w-0 flex-1 flex-col gap-3 xl:min-h-[calc(100dvh-40px)]">
+    <div className="mx-auto flex w-full max-w-[68.75rem] flex-col gap-8 px-4 py-5 text-white xl:flex-row xl:items-start xl:px-8">
+      <section aria-label="Your deck" className="mx-auto flex w-full max-w-[36.25rem] min-w-0 flex-1 flex-col gap-3 xl:min-h-[calc(100dvh-2.5rem)]">
         <h1 className="sr-only">Today</h1>
         <div className="flex gap-1.5" role="img" aria-label={`${stats.done} of ${DAILY_GOAL} done today`}>
           {Array.from({ length: slots }, (_, i) => <span key={i} className={`h-2.5 flex-1 rounded-full ${colour(marks[i])}`} />)}
@@ -127,8 +127,8 @@ export function Today(data: WorkspaceData) {
         )}
       </section>
 
-      <aside className="mx-auto w-full max-w-[580px] space-y-4 xl:w-[320px] xl:shrink-0">
-        <div className="flex items-center gap-5 rounded-[28px] bg-cobalt p-6">
+      <aside className="mx-auto w-full max-w-[36.25rem] space-y-4 xl:w-[20rem] xl:shrink-0">
+        <div className="flex items-center gap-5 rounded-[1.75rem] bg-cobalt p-6">
           <svg role="img" aria-label="Daily goal progress" width="96" height="96" viewBox="0 0 96 96">
             <circle cx="48" cy="48" r="40" fill="none" stroke="#1b1f6b" strokeWidth="14" />
             {ring > 0 && <circle cx="48" cy="48" r="40" fill="none" stroke="var(--color-lime)" strokeWidth="14" strokeLinecap="round" strokeDasharray={`${ring} 251`} transform="rotate(-90 48 48)" />}
@@ -153,7 +153,7 @@ export function Today(data: WorkspaceData) {
           <h2 className="text-xl font-extrabold">Just happened</h2>
           <ul className="space-y-2">{recent.map((w) => <li key={w.activity_id} className="rounded-2xl bg-night px-4 py-3">{describeWin(w, currency)}</li>)}</ul>
         </>}
-        <div className="rounded-[28px] bg-surface p-5 text-ink"><TaskList data={data} canAdd={rankOf(role) >= 20} /></div>
+        <div className="rounded-[1.75rem] bg-surface p-5 text-ink"><TaskList data={data} canAdd={rankOf(role) >= 20} /></div>
       </aside>
       {burst > 0 && <Confetti key={burst} />}
     </div>

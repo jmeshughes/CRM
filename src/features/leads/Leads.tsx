@@ -42,7 +42,7 @@ export function Leads(data: WorkspaceData) {
       list={<>
         <header className="sticky top-0 z-10 space-y-3 bg-surface px-6 pt-8 pb-3">
           <div className="flex items-center justify-between">
-            <h1 className="text-[28px] font-semibold tracking-tight">Leads</h1>
+            <h1 className="text-[1.75rem] font-semibold tracking-tight">Leads</h1>
             <div className="flex gap-2">
               {rankOf(role) >= 40 && <button type="button" className="icon-btn" aria-label="Export CSV" title="Export CSV" onClick={exportCsv} disabled={!shown.length}><Download size={18} /></button>}
               {canEdit && <button type="button" className="btn btn-primary btn-small" onClick={() => setParams({ new: '' })}><Plus size={16} />Add lead</button>}

@@ -86,7 +86,7 @@ export function Deck({ cards, today, currency, base, onOutcome, empty }: {
 
   return (
     <div className="flex flex-1 flex-col gap-4">
-      <div className="relative min-h-[440px] [@media(max-height:700px)]:min-h-[390px] flex-1">
+      <div className="relative min-h-[27.5rem] [@media(max-height:700px)]:min-h-[24.375rem] flex-1">
         {cards.slice(0, 3).map((c, i) => {
           const top = i === 0;
           const leaving = exit?.id === c.id;
@@ -113,7 +113,7 @@ export function Deck({ cards, today, currency, base, onOutcome, empty }: {
                 </div>
                 <div className="rounded-2xl bg-[#eef0ff] px-4 py-3"><b>Why now</b><p>{whyNow(l, today, c.type === 'lead' && c.biggest)}</p></div>
                 <div className="rounded-2xl border-2 border-[#eef0ff] px-4 py-3 [@media(max-height:700px)]:hidden"><b>Try saying</b><p>{opener(l)}</p></div>
-                <p className="mt-auto text-[15px] text-[#4d5180]">{preference(l)}
+                <p className="mt-auto text-[0.9375rem] text-[#4d5180]">{preference(l)}
                   {top && <span className="hidden md:block">{[l.phone, l.email].filter(Boolean).join('  |  ')}</span>}
                 </p>
               </> : c.type === 'task' && <>

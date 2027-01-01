@@ -23,7 +23,7 @@ export function SearchDialog({ orgId, userId, onClose }: { orgId: string; userId
 
   return (
     <dialog ref={ref} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()} aria-label="Search leads"
-      className="enter mx-auto mt-[12vh] w-[min(560px,92vw)] rounded-2xl border border-line bg-surface p-2 text-ink shadow-2xl backdrop:bg-black/30">
+      className="enter mx-auto mt-[12vh] w-[min(35rem,92vw)] rounded-2xl border border-line bg-surface p-2 text-ink shadow-2xl backdrop:bg-black/30">
       <form onSubmit={(e) => { e.preventDefault(); if (results[0]) go(results[0].id); }}>
         <input autoFocus type="search" aria-label="Search" placeholder="Search leads by name, company, email or phone" className="field h-12" value={text} onChange={(e) => setText(e.target.value)} />
       </form>

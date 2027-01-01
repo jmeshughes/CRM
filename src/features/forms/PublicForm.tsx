@@ -8,7 +8,7 @@ import type { FormField } from './fields';
 type Published = { business: string; name: string; intro: string; fields: FormField[]; privacy_url: string | null; personal: boolean };
 
 const Sheet = ({ children }: { children: ReactNode }) => (
-  <main className="min-h-dvh px-3 py-8"><div className="sheet mx-auto max-w-[560px] space-y-5 p-6 md:p-9">{children}</div></main>
+  <main className="min-h-dvh px-3 py-8"><div className="sheet mx-auto max-w-[35rem] space-y-5 p-6 md:p-9">{children}</div></main>
 );
 const Label = ({ text, optional, children }: { text: string; optional?: boolean; children: ReactNode }) => (
   <label className="block space-y-1.5"><span className="font-semibold">{text}{optional && <span className="font-normal text-muted"> (optional)</span>}</span>{children}</label>

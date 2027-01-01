@@ -51,7 +51,7 @@ export function LeadPane({ data, lead, stages, onBack }: { data: WorkspaceData; 
   const inline = 'w-full bg-transparent font-medium disabled:cursor-default';
 
   return (
-    <article className="enter mx-auto w-full max-w-[860px] space-y-7 px-5 py-8 md:px-12 md:py-10">
+    <article className="enter mx-auto w-full max-w-[53.75rem] space-y-7 px-5 py-8 md:px-12 md:py-10">
       <button type="button" onClick={onBack} className="btn btn-secondary btn-small lg:hidden"><ArrowLeft size={16} />Back</button>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -154,7 +154,7 @@ export function LeadPane({ data, lead, stages, onBack }: { data: WorkspaceData; 
         {activities.error && <Alert>{activities.error.message}</Alert>}
         <ol className="space-y-5">
           {activities.data?.map((a) => (
-            <li key={a.id} className="grid grid-cols-[92px_1fr] gap-4">
+            <li key={a.id} className="grid grid-cols-[5.75rem_1fr] gap-4">
               <span className="text-muted">{date(a.created_at)}</span>
               <div className="min-w-0">
                 <p className="font-medium">{TYPES[a.type as keyof typeof TYPES]} <span className="font-normal text-muted">by {who(a.actor_id)}</span></p>

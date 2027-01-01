@@ -27,7 +27,7 @@ export function Recap(data: WorkspaceData) {
       <p className="text-2xl">moved forward</p>
       <div className="flex flex-wrap justify-center gap-4">
         {figures.map(([colour, value, label]) => (
-          <div key={label} className={`min-w-36 rounded-[28px] px-8 py-6 text-navy ${colour}`}><p className="text-5xl font-extrabold tabular-nums">{value}</p><p>{label}</p></div>
+          <div key={label} className={`min-w-36 rounded-[1.75rem] px-8 py-6 text-navy ${colour}`}><p className="text-5xl font-extrabold tabular-nums">{value}</p><p>{label}</p></div>
         ))}
       </div>
     </div>

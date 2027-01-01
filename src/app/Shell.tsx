@@ -52,7 +52,7 @@ export function Shell({ userId, email, children }: { userId: string; email: stri
   const section = orgId ? SECTIONS.find((x) => x.tabs.some(([path]) => path === page)) : undefined;
   const tabbed = section && section.tabs.length > 1 ? section : undefined;
   return (
-    <div className="min-h-dvh md:pl-[232px]">
+    <div className="min-h-dvh md:pl-[14.5rem]">
       <div className="sticky top-0 z-10 flex h-14 items-center gap-2 bg-page px-3 text-white md:hidden">
         <button type="button" aria-label="Open menu" className="icon-btn text-white" onClick={() => setOpen(true)}><Menu size={20} /></button>
         <span className="text-xl font-extrabold">{brand.name}</span>
@@ -60,7 +60,7 @@ export function Shell({ userId, email, children }: { userId: string; email: stri
         {orgId && <button type="button" aria-label="Search" className="icon-btn text-white" onClick={() => setSearching(true)}><Search size={18} /></button>}
       </div>
       {open && <div className="fixed inset-0 z-20 bg-black/40 md:hidden" onClick={() => setOpen(false)} />}
-      <aside className={`fixed inset-y-0 left-0 z-30 flex w-[232px] flex-col bg-night px-3 py-4 text-white md:visible md:translate-x-0 ${open ? '' : 'invisible -translate-x-full'}`}>
+      <aside className={`fixed inset-y-0 left-0 z-30 flex w-[14.5rem] flex-col bg-night px-3 py-4 text-white md:visible md:translate-x-0 ${open ? '' : 'invisible -translate-x-full'}`}>
         <div className="flex items-center justify-between px-3 pb-3">
           <span className="text-3xl font-extrabold">{brand.name}</span>
           <button type="button" aria-label="Close menu" className="icon-btn text-white md:hidden" onClick={() => setOpen(false)}><X size={18} /></button>
@@ -101,7 +101,7 @@ export function Shell({ userId, email, children }: { userId: string; email: stri
           </div>
         </div>
       </aside>
-      <main className={`overflow-x-clip ${tabbed ? '[--tabs:56px]' : ''}`}>
+      <main className={`overflow-x-clip ${tabbed ? '[--tabs:3.5rem]' : ''}`}>
         {tabbed && (
           <nav aria-label={tabbed.label} className="flex h-14 items-end gap-1.5 overflow-x-auto px-3 md:px-4">
             {tabbed.tabs.map(([path, label]) => (
