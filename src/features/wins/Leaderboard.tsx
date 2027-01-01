@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import { Alert } from '../../app/ui';
 import { must, supabase } from '../../lib/supabase';
 import { todayIn } from '../leads/format';
@@ -7,14 +8,18 @@ import { badges, ranking, teamGoal } from './ranking';
 const MEDALS = ['bg-amber', 'bg-muted-navy', 'bg-coral'];
 
 /** This week's race. Hidden until the business has two or more staff. */
-export function Leaderboard({ orgId, userId, timezone, compact = false }: { orgId: string; userId: string; timezone: string; compact?: boolean }) {
+export function Leaderboard({ orgId, userId, timezone, compact = false, alone = null }: {
+  orgId: string; userId: string; timezone: string; compact?: boolean;
+  /** shown instead when there is nobody to race */
+  alone?: ReactNode;
+}) {
   const board = useQuery({
     queryKey: ['leaderboard', orgId, userId],
     queryFn: async () => must(await supabase.rpc('leaderboard', { p_org: orgId })),
   });
   if (board.error) return <div className="rounded-2xl bg-surface p-3"><Alert>{board.error.message}</Alert></div>;
   const rows = board.data ?? [];
-  if (!rows.length) return null;
+  if (!rows.length) return board.isPending ? null : alone;
   const shown = ranking(rows, userId);
   const goal = teamGoal(rows);
   const won = badges(rows, todayIn(timezone));

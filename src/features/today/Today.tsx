@@ -7,6 +7,7 @@ import { must, supabase } from '../../lib/supabase';
 import { Confetti } from '../deck/Confetti';
 import { Deck, type Card, type Outcome } from '../deck/Deck';
 import { logContact } from '../deck/log';
+import { GoalRing } from '../deck/GoalRing';
 import { buildQueue, channelFor, type DeckLead } from '../deck/rules';
 import { DAILY_GOAL, useStats } from '../deck/stats';
 import { money } from '../leads/format';
@@ -102,7 +103,6 @@ export function Today(data: WorkspaceData) {
   const count = cards.length;
   const slots = Math.max(DAILY_GOAL, Math.min(stats.marks.length, 12));
   const marks = [...stats.marks].reverse();
-  const ring = (Math.min(stats.done, DAILY_GOAL) / DAILY_GOAL) * 251;
   const colour = (mark: string | undefined) => !mark ? 'bg-dot' : mark === 'won' || mark === 'advanced' ? 'bg-mint' : 'bg-lime';
   const recent = (wins.data ?? []).slice(0, 3);
 
@@ -131,10 +131,7 @@ export function Today(data: WorkspaceData) {
 
       <aside className="mx-auto w-full max-w-[36.25rem] space-y-4 xl:w-[20rem] xl:shrink-0">
         <div className="flex items-center gap-5 rounded-[1.75rem] bg-cobalt p-6">
-          <svg role="img" aria-label="Daily goal progress" width="96" height="96" viewBox="0 0 96 96">
-            <circle cx="48" cy="48" r="40" fill="none" stroke="#1b1f6b" strokeWidth="14" />
-            {ring > 0 && <circle cx="48" cy="48" r="40" fill="none" stroke="var(--color-lime)" strokeWidth="14" strokeLinecap="round" strokeDasharray={`${ring} 251`} transform="rotate(-90 48 48)" />}
-          </svg>
+          <GoalRing done={stats.done} goal={DAILY_GOAL} />
           <div><p className="text-3xl leading-none font-extrabold">{stats.done} of {DAILY_GOAL}</p><p>{stats.points} points today</p></div>
         </div>
         {cards.length > 1 && <>

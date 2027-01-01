@@ -28,3 +28,4 @@ shadcn/ui and React Hook Form; profile and organisation settings screens; sideba
 - After a call or email, a pop-up records the outcome, notes, follow-up date and next method, from Today or the lead page. Finishing a lead task offers a note.
 - Lead history is a colour-coded timeline with an icon for each kind of entry.
 - Leads list grouped into Needs you, New, On track and Won and lost, with initials, status and group totals.
+- Overview redesigned: greeting with today's goal and streak, likely value, coloured pipeline, your week, leaderboard and who to chase.
