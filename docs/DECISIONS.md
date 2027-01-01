@@ -35,3 +35,5 @@ Replaces "B. Focus". A swipe deck with a game feel, chosen by the owner from moc
 | D15 | Public forms use two database functions callable without an account; no table access | Smallest public surface |
 | D16 | General link leads belong to whoever made the link and always create a new contact | Clear attribution; a visitor can never reveal an existing client |
 | D17 | Sales employees may create forms (`forms.manage`) | Owner asked for staff-created forms |
+| D18 | Gong, combo, power hour, badges, challenges, head-to-head, reactions, money target and levels approved by the owner | Make daily use something people want to come back to |
+| D19 | Power hour best score and mute are kept on the device, not the database | Personal, low value, no new data to protect |

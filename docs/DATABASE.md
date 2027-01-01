@@ -49,5 +49,8 @@ Projects and briefs wait: a brief is a form submission linked to a client.
 `documents`, `cheers`; `opportunities.follow_up_method`, `last_contact_at`, `last_contact_type`; `activities.outcome`. Functions `log_outcome`, `team_wins`, `toggle_cheer`.
 `forms`, `form_links`, `form_submissions`. Functions `leaderboard`, `get_form`, `submit_form`.
 
+## Team extras
+`cheers.emoji` (one of three reactions per person per win). Tables `win_comments`, `challenges`, `duels`, `targets`. Functions `toggle_cheer`, `add_comment`, `team_wins`, `challenge_progress`, `start_duel`, `duels_today`, `my_points`. Tests: `supabase/tests/team_fun.sql`.
+
 ## Follow-up time and meetings
 `opportunities.next_follow_up_time` (optional) is cleared by trigger when there is no date. `follow_up_method` allows call, email or meeting. `log_outcome` takes `p_time`. Tests: `supabase/tests/meetings_and_times.sql`.

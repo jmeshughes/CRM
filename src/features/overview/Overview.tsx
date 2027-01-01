@@ -2,6 +2,9 @@ import { Link } from 'react-router';
 import { Alert, Skeleton } from '../../app/ui';
 import { rankOf } from '../../lib/permissions';
 import { Calendar } from '../calendar/Calendar';
+import { Challenges } from '../fun/Challenges';
+import { Level } from '../fun/Level';
+import { MoneyTarget } from '../fun/MoneyTarget';
 import { GoalRing } from '../deck/GoalRing';
 import { buildQueue, type DeckLead } from '../deck/rules';
 import { DAILY_GOAL, useStats } from '../deck/stats';
@@ -41,7 +44,6 @@ export function Overview(data: WorkspaceData) {
   const figures: [string, string, string][] = [
     ['bg-surface text-ink', money(total(open), currency), `in play across ${open.length} open ${open.length === 1 ? 'lead' : 'leads'}`],
     ['bg-amber text-navy', money(Math.round(metrics(leads, today).weightedValue), currency), 'likely, going by each stage'],
-    ['bg-mint text-navy', money(total(won), currency), 'won this month'],
   ];
 
   return (
@@ -54,6 +56,7 @@ export function Overview(data: WorkspaceData) {
             <p className="text-4xl leading-tight font-extrabold md:text-5xl">{hour < 12 ? 'Morning' : hour < 18 ? 'Afternoon' : 'Evening'}{firstName ? `, ${firstName}` : ''}.</p>
             <p className="text-xl">{waiting ? `${waiting} ${waiting === 1 ? 'lead is' : 'leads are'} waiting for you.` : leads.length ? 'Nothing is waiting. Nicely done.' : 'Add your first lead to get going.'}</p>
             <Link to={waiting || leads.length ? `${base}/today` : `${base}/leads?new`} className="btn bg-lime text-navy hover:brightness-95">{waiting ? 'Start today’s cards' : leads.length ? 'Open Today' : 'Add a lead'}</Link>
+            <Level orgId={orgId} userId={userId} />
           </div>
           <div className="flex items-center gap-5 rounded-3xl bg-night p-5">
             <GoalRing done={stats.done} goal={DAILY_GOAL} />
@@ -63,11 +66,13 @@ export function Overview(data: WorkspaceData) {
             </div>
           </div>
         </section>
+        <Challenges orgId={orgId} timezone={timezone} />
         <Calendar {...data} />
         <div className="grid gap-4 md:grid-cols-3">
           {figures.map(([colour, value, label]) => (
             <div key={label} className={`${tile} ${colour}`}><p className="text-4xl leading-tight font-extrabold break-words tabular-nums md:text-5xl">{value}</p><p>{label}</p></div>
           ))}
+          <MoneyTarget orgId={orgId} userId={userId} currency={currency} won={total(won.filter((l) => l.owner_id === userId))} />
         </div>
         <div className="grid items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
           <div className="space-y-4">

@@ -899,6 +899,117 @@ export type Database = {
           },
         ]
       }
+      challenges: {
+        Row: {
+          created_at: string
+          created_by: string
+          ends: string
+          goal: number
+          id: string
+          metric: string
+          organisation_id: string
+          prize: string
+          starts: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          ends: string
+          goal: number
+          id?: string
+          metric: string
+          organisation_id: string
+          prize?: string
+          starts: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          ends?: string
+          goal?: number
+          id?: string
+          metric?: string
+          organisation_id?: string
+          prize?: string
+          starts?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      duels: {
+        Row: {
+          challenger: string
+          created_at: string
+          day: string
+          id: string
+          opponent: string
+          organisation_id: string
+        }
+        Insert: {
+          challenger: string
+          created_at?: string
+          day: string
+          id?: string
+          opponent: string
+          organisation_id: string
+        }
+        Update: {
+          challenger?: string
+          created_at?: string
+          day?: string
+          id?: string
+          opponent?: string
+          organisation_id?: string
+        }
+        Relationships: []
+      }
+      targets: {
+        Row: {
+          amount: number
+          organisation_id: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          organisation_id: string
+          user_id?: string
+        }
+        Update: {
+          amount?: number
+          organisation_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      win_comments: {
+        Row: {
+          activity_id: number
+          body: string
+          created_at: string
+          id: number
+          organisation_id: string
+          user_id: string
+        }
+        Insert: {
+          activity_id: number
+          body: string
+          created_at?: string
+          id?: number
+          organisation_id: string
+          user_id: string
+        }
+        Update: {
+          activity_id?: number
+          body?: string
+          created_at?: string
+          id?: number
+          organisation_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -964,19 +1075,19 @@ export type Database = {
         }
         Returns: undefined
       }
+      add_comment: { Args: { p_activity: number; p_body: string }; Returns: undefined }
+      challenge_progress: {
+        Args: { p_org: string }
+        Returns: { done: number; ends: string; goal: number; id: string; metric: string; prize: string; starts: string; title: string }[]
+      }
+      duels_today: { Args: { p_org: string }; Returns: { i_started: boolean; id: string; mine: number; theirs: number; them_name: string }[] }
+      my_points: { Args: { p_org: string }; Returns: number }
+      start_duel: { Args: { p_opponent: string; p_org: string }; Returns: undefined }
       team_wins: {
         Args: { p_org: string }
-        Returns: {
-          activity_id: number
-          cheered: boolean
-          cheers: number
-          created_at: string
-          outcome: string
-          value: number
-          who: string
-        }[]
+        Returns: { activity_id: number; comments: Json; created_at: string; outcome: string; reactions: Json; value: number; who: string }[]
       }
-      toggle_cheer: { Args: { p_activity: number }; Returns: undefined }
+      toggle_cheer: { Args: { p_activity: number; p_emoji?: string }; Returns: undefined }
       update_member: {
         Args: {
           p_org: string

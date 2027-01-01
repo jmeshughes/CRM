@@ -3,20 +3,23 @@ import { badges } from '../fun/badges';
 import { score, weekStart } from '../deck/rules';
 import { useStats } from '../deck/stats';
 import { date, money } from '../leads/format';
-import { useAction, useLeads } from '../leads/queries';
+import { useLeads } from '../leads/queries';
 import type { WorkspaceData } from '../organisations/WorkspaceRoute';
-import { supabase } from '../../lib/supabase';
+import { rankOf } from '../../lib/permissions';
+import { Challenges } from '../fun/Challenges';
+import { Duels } from '../fun/Duels';
+import { Level } from '../fun/Level';
+import { Reactions } from './Reactions';
 import { Leaderboard } from './Leaderboard';
 import { describeWin, useTeamWins } from './queries';
 import { duration } from './ranking';
 
 export function Wins(data: WorkspaceData) {
-  const { org, orgId, userId } = data;
-  const { currency, timezone } = org.data!;
+  const { org, orgId, userId, members } = data;
+  const { currency, timezone, role } = org.data!;
   const wins = useTeamWins(orgId);
   const stats = useStats(orgId, userId, timezone);
   const { rows } = useLeads(data);
-  const action = useAction();
 
   const mine = rows.filter((l) => l.owner_id === userId);
   const won = mine.filter((l) => l.kind === 'won').map((l) => l.value);
@@ -37,7 +40,14 @@ export function Wins(data: WorkspaceData) {
 
   return (
     <div className="enter mx-auto grid max-w-[68.75rem] gap-8 px-4 py-6 text-white md:px-10 lg:grid-cols-[1.4fr_1fr]">
-      <div className="lg:col-span-2"><Leaderboard orgId={orgId} userId={userId} timezone={timezone} /></div>
+      <div className="space-y-4 lg:col-span-2">
+        <Challenges orgId={orgId} timezone={timezone} canManage={rankOf(role) >= 30} />
+        <Leaderboard orgId={orgId} userId={userId} timezone={timezone} />
+        <div className="grid items-start gap-4 md:grid-cols-2">
+          <Duels orgId={orgId} userId={userId} canStart={rankOf(role) >= 20} people={(members.data ?? []).filter((m) => m.status === 'active' && m.role_key !== 'read_only')} />
+          <div className="rounded-[1.75rem] bg-night p-6"><h2 className="mb-3 text-2xl font-extrabold">Your level</h2><Level orgId={orgId} userId={userId} /></div>
+        </div>
+      </div>
       <section className="space-y-3 lg:col-span-2" aria-label="Your badges">
         <h2 className="text-2xl font-extrabold">Your badges</h2>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
@@ -52,15 +62,13 @@ export function Wins(data: WorkspaceData) {
       <section className="space-y-3">
         <h1 className="text-4xl font-extrabold">Team wins</h1>
         <p className="text-muted-navy">The last 30 days. Client names are left out.</p>
-        {action.error && <div className="rounded-2xl bg-surface p-3"><Alert>{action.error}</Alert></div>}
         {wins.error && <div className="rounded-2xl bg-surface p-3"><Alert>{wins.error.message}</Alert></div>}
         {wins.isPending && <Skeleton />}
         {wins.data?.length === 0 && <p className="rounded-3xl bg-night p-5">Nothing yet. Move a deal forward and it shows up here for everyone.</p>}
         {wins.data?.map((w) => (
           <div key={w.activity_id} className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-surface p-5 text-ink">
             <div><p className="text-lg font-semibold">{describeWin(w, currency)}</p><p className="text-muted">{date(w.created_at)}</p></div>
-            <button type="button" aria-pressed={w.cheered} onClick={() => void action.run(supabase.rpc('toggle_cheer', { p_activity: w.activity_id }))}
-              className={`h-12 rounded-full px-5 font-extrabold text-navy ${w.cheered ? 'bg-lime' : 'bg-[#eef0ff]'}`}>Cheer {w.cheers}</button>
+            <Reactions activityId={w.activity_id} reactions={w.reactions as Parameters<typeof Reactions>[0]['reactions']} comments={w.comments as Parameters<typeof Reactions>[0]['comments']} />
           </div>
         ))}
       </section>

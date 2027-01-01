@@ -1,5 +1,5 @@
 # Project instructions
-Status: Phase 2 in progress, plus the deck, follow-up, wins and lead documents work, the weekly leaderboard and client forms the owner approved on 1 January 2027 (Phase 1 items outstanding, see ROADMAP). Do not start other Phase 3 work without approval.
+Status: Phase 2 in progress, plus the deck, follow-up, wins and lead documents work, the weekly leaderboard, client forms, and the gong, badges, challenges and other team extras the owner approved on 1 January 2027 (Phase 1 items outstanding, see ROADMAP). Do not start other Phase 3 work without approval.
 
 ## Read first
 docs/ROADMAP.md, ARCHITECTURE.md, SECURITY.md, PERMISSIONS.md, DATABASE.md, DECISIONS.md.
