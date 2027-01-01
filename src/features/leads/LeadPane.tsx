@@ -7,6 +7,7 @@ import { must, supabase } from '../../lib/supabase';
 import type { WorkspaceData } from '../organisations/WorkspaceRoute';
 import { HEAT, heatOf, quietDays } from '../deck/rules';
 import { Documents } from '../documents/Documents';
+import { LeadForms } from '../forms/LeadForms';
 import { TaskList } from '../tasks/TaskList';
 import { date, money, todayIn } from './format';
 import { addDays } from './queue';
@@ -130,6 +131,8 @@ export function LeadPane({ data, lead, stages, onBack }: { data: WorkspaceData; 
       </div>
 
       <Documents key={`docs-${lead.id}`} orgId={orgId} leadId={lead.id} canEdit={canEdit} />
+
+      <LeadForms key={`forms-${lead.id}`} orgId={orgId} leadId={lead.id} email={lead.contacts?.email ?? null} firstName={lead.contacts?.first_name || lead.name} canEdit={canEdit} />
 
       <TaskList key={lead.id} data={data} leadId={lead.id} canAdd={canEdit} />
 

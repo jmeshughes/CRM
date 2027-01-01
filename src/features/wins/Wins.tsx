@@ -5,12 +5,9 @@ import { date, money } from '../leads/format';
 import { useAction, useLeads } from '../leads/queries';
 import type { WorkspaceData } from '../organisations/WorkspaceRoute';
 import { supabase } from '../../lib/supabase';
+import { Leaderboard } from './Leaderboard';
 import { describeWin, useTeamWins } from './queries';
-
-const duration = (ms: number) => {
-  const minutes = Math.max(1, Math.round(ms / 60_000));
-  return minutes < 60 ? `${minutes} min` : minutes < 1440 ? `${Math.round(minutes / 60)} hr` : `${Math.round(minutes / 1440)} days`;
-};
+import { duration } from './ranking';
 
 export function Wins(data: WorkspaceData) {
   const { org, orgId, userId } = data;
@@ -32,13 +29,14 @@ export function Wins(data: WorkspaceData) {
   stats.activities.filter((a) => a.type === 'call').forEach((a) => weeks.set(weekStart(a.day), (weeks.get(weekStart(a.day)) ?? 0) + 1));
   const calls = Math.max(0, ...weeks.values());
   const bests = [
-    ['bg-mint', replies.length ? duration(Math.min(...replies)) : '–', 'Fastest first contact with a new lead'],
+    ['bg-mint', replies.length ? duration(Math.min(...replies) / 1000) : '–', 'Fastest first contact with a new lead'],
     ['bg-amber', won.length ? money(Math.max(...won), currency) : '–', 'Biggest deal won'],
     ['bg-lime', calls ? `${calls} ${calls === 1 ? 'call' : 'calls'}` : '–', 'Best week'],
   ];
 
   return (
     <div className="enter mx-auto grid max-w-[1100px] gap-8 px-4 py-6 text-white md:px-10 lg:grid-cols-[1.4fr_1fr]">
+      <div className="lg:col-span-2"><Leaderboard orgId={orgId} userId={userId} timezone={timezone} /></div>
       <section className="space-y-3">
         <h1 className="text-4xl font-extrabold">Team wins</h1>
         <p className="text-muted-navy">The last 30 days. Client names are left out.</p>

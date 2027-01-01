@@ -25,3 +25,6 @@
 - Permissions are `resource.action` keys with own/team/all scope.
 - Nobody can grant a role above their own; the last owner cannot be removed.
 - Platform administrators are a separate table, get no tenant data through RLS, and need MFA. Support access is time-limited, owner-approved and audited (Phase 6).
+
+## Added 1 January 2027
+`forms.manage`: owner, administrator, sales manager, sales employee. Links for a lead need edit access to that lead. Replies are visible to whoever can see the lead. Leaderboard totals are visible to all staff.

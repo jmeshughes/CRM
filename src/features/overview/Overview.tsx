@@ -5,6 +5,7 @@ import { buildQueue, HEAT, heatOf, quietDays, type DeckLead } from '../deck/rule
 import { money, todayIn } from '../leads/format';
 import { useLeads } from '../leads/queries';
 import type { WorkspaceData } from '../organisations/WorkspaceRoute';
+import { Leaderboard } from '../wins/Leaderboard';
 import { describeWin, useTeamWins } from '../wins/queries';
 
 /** The whole picture at a glance. Salespeople see their own leads; managers see everyone's. */
@@ -57,6 +58,7 @@ export function Overview(data: WorkspaceData) {
             </ul>
           </section>
           <div className="space-y-4">
+            <Leaderboard orgId={orgId} userId={userId} timezone={timezone} compact />
             <section className={`${tile} bg-surface text-ink`}>
               <h2 className="mb-3 text-xl font-extrabold">Going cold</h2>
               {!cold.length && <p className="text-muted">Nothing is going cold.</p>}

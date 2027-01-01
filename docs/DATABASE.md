@@ -47,3 +47,4 @@ Projects and briefs wait: a brief is a form submission linked to a client.
 
 ## Added 1 January 2027
 `documents`, `cheers`; `opportunities.follow_up_method`, `last_contact_at`, `last_contact_type`; `activities.outcome`. Functions `log_outcome`, `team_wins`, `toggle_cheer`.
+`forms`, `form_links`, `form_submissions`. Functions `leaderboard`, `get_form`, `submit_form`.

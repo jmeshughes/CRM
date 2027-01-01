@@ -5,6 +5,8 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { Forgot, ResetPassword, SignIn, SignUp } from '../features/auth/AuthPages';
 import { MfaChallenge } from '../features/auth/Mfa';
 import { Contacts } from '../features/contacts/Contacts';
+import { Forms } from '../features/forms/Forms';
+import { PublicForm } from '../features/forms/PublicForm';
 import { Leads } from '../features/leads/Leads';
 import { Pipeline } from '../features/pipeline/Pipeline';
 import { Reports } from '../features/reports/Reports';
@@ -67,6 +69,9 @@ export function App() {
     return () => data.subscription.unsubscribe();
   }, [client, refreshLevel]);
 
+  // Client forms need no account, whether or not someone is signed in
+  if (location.pathname.startsWith('/f/')) return <Routes><Route path="/f/:token" element={<PublicForm />} /></Routes>;
+
   if (session === undefined) return <AuthLayout title="Loading…"><div className="h-11 animate-pulse rounded-full bg-canvas" /></AuthLayout>;
   if (!session) {
     return (
@@ -97,6 +102,7 @@ export function App() {
         <Route path="/o/:orgId/pipeline" element={<WorkspaceRoute {...gate}>{(data) => <Pipeline {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/wins" element={<WorkspaceRoute {...gate}>{(data) => <Wins {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/recap" element={<WorkspaceRoute {...gate}>{(data) => <Recap {...data} />}</WorkspaceRoute>} />
+        <Route path="/o/:orgId/forms" element={<WorkspaceRoute {...gate}>{(data) => <Forms {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/contacts" element={<WorkspaceRoute {...gate}>{(data) => <Contacts {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/reports" element={<WorkspaceRoute {...gate}>{(data) => <Reports {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/team" element={<WorkspaceRoute {...gate}>{(data) => <Team {...data} />}</WorkspaceRoute>} />

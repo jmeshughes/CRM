@@ -262,6 +262,172 @@ export type Database = {
           },
         ]
       }
+      form_links: {
+        Row: {
+          created_at: string
+          created_by: string
+          expires_at: string | null
+          form_id: string
+          id: string
+          opportunity_id: string | null
+          organisation_id: string
+          revoked_at: string | null
+          token: string
+          used_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          expires_at?: string | null
+          form_id: string
+          id?: string
+          opportunity_id?: string | null
+          organisation_id: string
+          revoked_at?: string | null
+          token?: string
+          used_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          expires_at?: string | null
+          form_id?: string
+          id?: string
+          opportunity_id?: string | null
+          organisation_id?: string
+          revoked_at?: string | null
+          token?: string
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "form_links_organisation_id_created_by_fkey"
+            columns: ["organisation_id", "created_by"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["organisation_id", "user_id"]
+          },
+          {
+            foreignKeyName: "form_links_organisation_id_form_id_fkey"
+            columns: ["organisation_id", "form_id"]
+            isOneToOne: false
+            referencedRelation: "forms"
+            referencedColumns: ["organisation_id", "id"]
+          },
+          {
+            foreignKeyName: "form_links_organisation_id_opportunity_id_fkey"
+            columns: ["organisation_id", "opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["organisation_id", "id"]
+          },
+        ]
+      }
+      form_submissions: {
+        Row: {
+          answers: NonNullable<Json>
+          consent: string
+          created_at: string
+          form_id: string
+          id: string
+          link_id: string
+          opportunity_id: string
+          organisation_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers: NonNullable<Json>
+          consent: string
+          created_at?: string
+          form_id: string
+          id?: string
+          link_id: string
+          opportunity_id: string
+          organisation_id: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          consent?: string
+          created_at?: string
+          form_id?: string
+          id?: string
+          link_id?: string
+          opportunity_id?: string
+          organisation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "form_submissions_organisation_id_form_id_fkey"
+            columns: ["organisation_id", "form_id"]
+            isOneToOne: false
+            referencedRelation: "forms"
+            referencedColumns: ["organisation_id", "id"]
+          },
+          {
+            foreignKeyName: "form_submissions_organisation_id_link_id_fkey"
+            columns: ["organisation_id", "link_id"]
+            isOneToOne: false
+            referencedRelation: "form_links"
+            referencedColumns: ["organisation_id", "id"]
+          },
+          {
+            foreignKeyName: "form_submissions_organisation_id_opportunity_id_fkey"
+            columns: ["organisation_id", "opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["organisation_id", "id"]
+          },
+        ]
+      }
+      forms: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          fields: NonNullable<Json>
+          id: string
+          intro: string
+          name: string
+          organisation_id: string
+          privacy_url: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          fields?: NonNullable<Json>
+          id?: string
+          intro?: string
+          name: string
+          organisation_id: string
+          privacy_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          fields?: NonNullable<Json>
+          id?: string
+          intro?: string
+          name?: string
+          organisation_id?: string
+          privacy_url?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "forms_organisation_id_fkey"
+            columns: ["organisation_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invitations: {
         Row: {
           accepted_at: string | null
@@ -755,6 +921,19 @@ export type Database = {
         Returns: string
       }
       create_organisation: { Args: { p_name: string }; Returns: string }
+      get_form: { Args: { p_token: string }; Returns: Json }
+      leaderboard: {
+        Args: { p_org: string }
+        Returns: {
+          active_days: string[]
+          conversations: number
+          first_reply_seconds: number
+          moved: number
+          name: string
+          points: number
+          user_id: string
+        }[]
+      }
       log_outcome: {
         Args: {
           p_channel: string
@@ -770,6 +949,15 @@ export type Database = {
       revoke_invitation: { Args: { p_id: string }; Returns: undefined }
       set_require_mfa: {
         Args: { p_org: string; p_required: boolean }
+        Returns: undefined
+      }
+      submit_form: {
+        Args: {
+          p_answers: Json
+          p_consent: boolean
+          p_token: string
+          p_trap?: string
+        }
         Returns: undefined
       }
       team_wins: {

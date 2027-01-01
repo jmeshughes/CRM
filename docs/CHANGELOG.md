@@ -20,3 +20,5 @@ shadcn/ui and React Hook Form; profile and organisation settings screens; sideba
 - 19 isolation checks for the new tables, functions and storage passed on staging (`supabase/tests/`).
 - Added the Overview page as the first screen; Today moved to its own page.
 - Fixed a blank page on Windows: two files differed only by capital letters. A test now guards against it.
+- Weekly team leaderboard: points for results, team goal, badges; hidden for one-person businesses.
+- Client forms: builder, general and per-lead links, public page without an account, replies on the lead. Migrations `leaderboard` and `forms`; isolation checks in `supabase/tests/forms_and_leaderboard.sql` passed on staging with no failures.

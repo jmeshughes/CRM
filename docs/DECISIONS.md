@@ -28,3 +28,10 @@ Replaces "B. Focus". A swipe deck with a game feel, chosen by the owner from moc
 | D11 | Team wins show colleague name and deal value, never the client | Shared motivation without widening access to leads |
 | D12 | Lead history cannot be undone; Undo covers only "later" and tasks | Keeps history trustworthy |
 | D13 | Daily goal is fixed at 5 for now | Setting to be added |
+
+| # | Decision | Reason |
+|---|---|---|
+| D14 | Leaderboard shows top three and your own place; resets Monday; lead results only, no task points or deal value | Motivating, harder to game, nobody shown as last |
+| D15 | Public forms use two database functions callable without an account; no table access | Smallest public surface |
+| D16 | General link leads belong to whoever made the link and always create a new contact | Clear attribution; a visitor can never reveal an existing client |
+| D17 | Sales employees may create forms (`forms.manage`) | Owner asked for staff-created forms |

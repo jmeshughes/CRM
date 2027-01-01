@@ -43,3 +43,8 @@ Zod plus database constraints; strict CSP and security headers; no unsanitised H
 - Bucket `documents` is private; path `{organisation_id}/{lead_id}/{file}` (versions not built yet, so this differs from the plan above). Storage policies follow the lead's own read and edit rules.
 - 10 MB and an allowed list of types, enforced by the bucket. Downloads as attachments through 60-second signed links. No content-signature or malware checks yet.
 - `team_wins` is a security definer function: members see colleague name, deal value and date for won or advanced deals in the last 30 days, never the lead or client.
+
+## As built: public client forms
+- `get_form` and `submit_form` are the only things callable without an account. Tokens are long and random; personal links work once; links can be revoked and forms switched off.
+- Server-side validation of every field, consent required and stored with each reply, hidden bot trap, limits of 20 replies per link per hour and 200 per business per day.
+- Not yet: CAPTCHA, per-visitor limits, retention and deletion of replies, privacy notice (needed before real client data). A deliberate flood could use up a business's daily limit.

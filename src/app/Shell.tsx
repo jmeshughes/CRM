@@ -71,6 +71,7 @@ export function Shell({ userId, email, children }: { userId: string; email: stri
             <span aria-hidden className="mx-4 my-2 border-t border-white/15" />
             <NavLink to={`${base}/leads`} className={item}><span>Leads</span><span className="opacity-60">{count.data}</span></NavLink>
             <NavLink to={`${base}/contacts`} className={item}>Contacts</NavLink>
+            <NavLink to={`${base}/forms`} className={item}>Forms</NavLink>
             <NavLink to={`${base}/reports`} className={item}>Reports</NavLink>
             <NavLink to={`${base}/team`} className={item}>Team</NavLink>
           </>}
