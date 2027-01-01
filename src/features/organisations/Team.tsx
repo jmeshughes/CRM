@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { ActionForm, Alert, Field, PageHeader, Panel, Skeleton } from '../../app/ui';
+import { ActionForm, Alert, Field, Page, PageHeader, Panel, Skeleton } from '../../app/ui';
 import { assignableRoles, canManageMembers, rankOf, ROLES } from '../../lib/permissions';
 import { must, supabase } from '../../lib/supabase';
 import type { WorkspaceData } from './WorkspaceRoute';
@@ -26,7 +26,7 @@ export function Team({ org, members, invitations, orgId, userId }: WorkspaceData
     run(supabase.rpc('update_member', { p_org: orgId, p_user: user, p_role: newRole, p_status: status }));
 
   return (
-    <>
+    <Page>
       <PageHeader title="Team" subtitle="Who can access this workspace, and what they can do." />
       {error && <Alert>{error}</Alert>}
       <Panel title="Members">
@@ -92,6 +92,6 @@ export function Team({ org, members, invitations, orgId, userId }: WorkspaceData
           </Panel>
         </div>
       )}
-    </>
+    </Page>
   );
 }

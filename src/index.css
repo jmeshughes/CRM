@@ -4,39 +4,43 @@
 @theme {
   --font-sans: "Geist Variable", -apple-system, "Segoe UI", sans-serif;
   --color-canvas: #f4f4f4;
-  --color-ink: #171717;
+  --color-ink: #000000;
   --color-surface: #ffffff;
-  --color-muted: #6b6b6b;
-  --color-line: #dddddd;
-  --color-active: #eaeaea;
+  --color-muted: #666666;
+  --color-line: #e8e8e8;
+  --color-active: #ececec;
   --color-danger: #b4232a;
 }
 
 :root { color-scheme: light; }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-canvas: #0a0a0a;
+  --color-canvas: #161616;
   --color-ink: #f4f4f4;
-  --color-surface: #141414;
-  --color-muted: #9a9a9a;
-  --color-line: #2a2a2a;
-  --color-active: #242424;
+  --color-surface: #0a0a0a;
+  --color-muted: #9b9b9b;
+  --color-line: #262626;
+  --color-active: #222222;
   --color-danger: #ff7b80;
 }
 
 @layer base {
-  body { @apply bg-canvas text-ink text-[15px] leading-normal antialiased; }
-  button, select, a { @apply cursor-pointer; }
+  body { @apply bg-surface text-ink text-sm leading-normal antialiased; }
+  button, select, a, summary { @apply cursor-pointer; }
   :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 }
 
 @layer components {
-  .field { @apply h-11 w-full rounded-lg border border-line bg-surface px-3.5 focus:border-ink focus:outline-none; }
-  .btn { @apply inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-transparent px-5 font-semibold transition-colors disabled:cursor-default disabled:opacity-40; }
-  .btn-primary { @apply bg-ink text-surface hover:opacity-85; }
-  .btn-secondary { @apply border-line bg-surface text-ink hover:bg-active; }
-  .btn-small { @apply h-9 px-3.5 text-sm font-medium; }
-  .panel { @apply rounded-xl border border-line bg-surface; }
+  .field { @apply h-11 w-full rounded-xl border border-transparent bg-canvas px-3.5 transition-colors focus:border-ink focus:bg-surface focus:outline-none; }
+  .btn { @apply inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-transparent px-6 font-medium transition duration-150 active:scale-[0.98] disabled:cursor-default disabled:opacity-40; }
+  .btn-primary { @apply bg-ink text-surface hover:opacity-80; }
+  .btn-secondary { @apply bg-canvas text-ink hover:bg-active; }
+  .btn-small { @apply h-9 px-3.5; }
+  .panel { @apply rounded-2xl border border-line bg-surface; }
   .link { @apply font-medium underline-offset-4 hover:underline; }
-  .icon-btn { @apply inline-flex size-10 items-center justify-center rounded-lg text-muted hover:bg-active hover:text-ink; }
+  .icon-btn { @apply inline-flex size-10 items-center justify-center rounded-xl text-muted transition-colors hover:bg-active hover:text-ink; }
+  .enter { animation: enter 220ms ease-out; }
 }
+
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .enter { animation: none; } * { transition: none !important; } }

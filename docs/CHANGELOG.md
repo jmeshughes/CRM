@@ -13,3 +13,4 @@ shadcn/ui and React Hook Form; profile and organisation settings screens; sideba
 - Redesigned all screens: Apple-inspired styling, Geist, sidebar layout.
 - Reworked layout to the owner's reference; named Filead.; added overview page, open invitations and dark mode.
 - Phase 2 first release: leads (table and board), lead detail with activity and follow-ups, tasks, contacts, CSV export, sales overview. Migration `sales_crm`; 19 access checks passed on staging (run directly).
+- Redesigned to the chosen "Focus" direction: Today queue, split-view leads, separate Pipeline and Reports, Ctrl+K search.

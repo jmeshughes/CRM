@@ -5,16 +5,16 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { Forgot, ResetPassword, SignIn, SignUp } from '../features/auth/AuthPages';
 import { MfaChallenge } from '../features/auth/Mfa';
 import { Contacts } from '../features/contacts/Contacts';
-import { LeadDetail } from '../features/leads/LeadDetail';
 import { Leads } from '../features/leads/Leads';
-import { MyWork } from '../features/tasks/TaskList';
+import { Pipeline } from '../features/pipeline/Pipeline';
+import { Reports } from '../features/reports/Reports';
+import { Today } from '../features/today/Today';
 import { Home, Start } from '../features/organisations/Home';
-import { Overview } from '../features/organisations/Overview';
 import { Team } from '../features/organisations/Team';
 import { WorkspaceRoute } from '../features/organisations/WorkspaceRoute';
 import { must, supabase } from '../lib/supabase';
 import { Shell } from './Shell';
-import { ActionForm, AuthLayout, Panel } from './ui';
+import { ActionForm, AuthLayout, Page, Panel } from './ui';
 
 const INVITE = 'pending-invite';
 
@@ -82,16 +82,17 @@ export function App() {
   const gate = { userId, hasMfa: level.current === 'aal2', onMfa: () => void refreshLevel() };
   return (
     <Shell userId={userId} email={session.user.email ?? ''}>
-      {invite && <AcceptInvite token={invite} />}
+      {invite && <Page><AcceptInvite token={invite} /></Page>}
       <Routes>
         <Route path="/" element={<Start userId={userId} />} />
-        <Route path="/workspaces" element={<Home userId={userId} />} />
+        <Route path="/workspaces" element={<Page><Home userId={userId} /></Page>} />
         <Route path="/reset" element={<ResetPassword />} />
-        <Route path="/o/:orgId" element={<WorkspaceRoute {...gate}>{(data) => <Overview {...data} />}</WorkspaceRoute>} />
+        <Route path="/o/:orgId" element={<WorkspaceRoute {...gate}>{(data) => <Today {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/leads" element={<WorkspaceRoute {...gate}>{(data) => <Leads {...data} />}</WorkspaceRoute>} />
-        <Route path="/o/:orgId/leads/:leadId" element={<WorkspaceRoute {...gate}>{(data) => <LeadDetail {...data} />}</WorkspaceRoute>} />
+        <Route path="/o/:orgId/leads/:leadId" element={<WorkspaceRoute {...gate}>{(data) => <Leads {...data} />}</WorkspaceRoute>} />
+        <Route path="/o/:orgId/pipeline" element={<WorkspaceRoute {...gate}>{(data) => <Pipeline {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/contacts" element={<WorkspaceRoute {...gate}>{(data) => <Contacts {...data} />}</WorkspaceRoute>} />
-        <Route path="/o/:orgId/work" element={<WorkspaceRoute {...gate}>{(data) => <MyWork {...data} />}</WorkspaceRoute>} />
+        <Route path="/o/:orgId/reports" element={<WorkspaceRoute {...gate}>{(data) => <Reports {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/team" element={<WorkspaceRoute {...gate}>{(data) => <Team {...data} />}</WorkspaceRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

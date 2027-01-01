@@ -1,23 +1,24 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Download, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
-import { ActionForm, Alert, Field, PageHeader, Panel, Skeleton } from '../../app/ui';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { ActionForm, Alert, Field, Skeleton } from '../../app/ui';
 import { rankOf } from '../../lib/permissions';
 import { must, supabase } from '../../lib/supabase';
 import type { WorkspaceData } from '../organisations/WorkspaceRoute';
-import { csvCell, date, money, todayIn } from './format';
-import { useAction, useLeads } from './queries';
+import { csvCell, money, todayIn } from './format';
+import { LeadPane } from './LeadPane';
+import { useLeads } from './queries';
+import { LeadRow, SplitView } from './SplitView';
 
 export function Leads(data: WorkspaceData) {
   const { org, members, orgId, userId } = data;
   const { rows, stages, isPending, error } = useLeads(data);
-  const action = useAction();
   const client = useQueryClient();
   const navigate = useNavigate();
+  const { leadId } = useParams();
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState('');
-  const view = params.get('view') === 'board' ? 'board' : 'table';
   const adding = params.has('new');
   const { role, currency, timezone } = org.data!;
   const canEdit = rankOf(role) >= 20;
@@ -26,8 +27,6 @@ export function Leads(data: WorkspaceData) {
   const ownerName = (id: string | null) => members.data?.find((m) => m.user_id === id)?.name ?? 'Unassigned';
   const q = search.trim().toLowerCase();
   const shown = rows.filter((l) => !q || [l.name, l.company, l.contacts?.email, l.contacts?.phone, `#${l.reference}`].join(' ').toLowerCase().includes(q));
-  const move = (id: string, stage_id: string) => void action.run(supabase.from('opportunities').update({ stage_id }).eq('id', id));
-
   function exportCsv() {
     const lines = [['Reference', 'Name', 'Company', 'Email', 'Phone', 'Stage', 'Owner', 'Value', 'Next follow-up'],
       ...shown.map((l) => [l.reference, l.name, l.company, l.contacts?.email, l.contacts?.phone, l.stageName, ownerName(l.owner_id), l.value, l.next_follow_up])];
@@ -36,14 +35,35 @@ export function Leads(data: WorkspaceData) {
     URL.revokeObjectURL(url);
   }
 
-  return (
-    <>
-      <PageHeader title="Leads" subtitle="Every enquiry, who owns it and what happens next."
-        action={canEdit && <button type="button" className="btn btn-primary" onClick={() => setParams(adding ? {} : { new: '' })}><Plus size={18} />Add lead</button>} />
+  const selected = rows.find((l) => l.id === leadId) ?? (leadId ? undefined : shown[0]);
 
-      {adding && canEdit && (
-        <Panel title="New lead">
-          <div className="max-w-xl px-6 pb-6">
+  return (
+    <SplitView showDetail={!!leadId || (adding && canEdit)}
+      list={<>
+        <header className="sticky top-0 z-10 space-y-3 bg-surface px-6 pt-8 pb-3">
+          <div className="flex items-center justify-between">
+            <h1 className="text-[28px] font-semibold tracking-tight">Leads</h1>
+            <div className="flex gap-2">
+              {rankOf(role) >= 40 && <button type="button" className="icon-btn" aria-label="Export CSV" title="Export CSV" onClick={exportCsv} disabled={!shown.length}><Download size={18} /></button>}
+              {canEdit && <button type="button" className="btn btn-primary btn-small" onClick={() => setParams({ new: '' })}><Plus size={16} />Add lead</button>}
+            </div>
+          </div>
+          <input aria-label="Filter leads" type="search" placeholder="Filter by name, company, email…" className="field" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </header>
+        {error && <div className="px-6"><Alert>{error.message}</Alert></div>}
+        {isPending && <Skeleton />}
+        {!isPending && !shown.length && <p className="px-6 py-4 text-muted">{rows.length ? 'No leads match.' : 'No leads yet. Add your first one.'}</p>}
+        <div className="px-3">
+          {shown.map((l) => (
+            <LeadRow key={l.id} selected={l.id === selected?.id && !adding} onSelect={() => navigate(`/o/${orgId}/leads/${l.id}`)}
+              name={l.name} note={[l.company, l.stageName].filter(Boolean).join(', ')} right={money(l.value, currency)}
+              sub={<span className="block text-muted">{ownerName(l.owner_id)}</span>} />
+          ))}
+        </div>
+      </>}
+      detail={adding && canEdit ? (
+          <div className="enter mx-auto max-w-2xl px-5 py-8 md:px-12">
+            <h2 className="mb-5 text-3xl font-semibold tracking-tight">New lead</h2>
             <ActionForm submit="Save lead" action={async (d) => {
               const get = (k: string) => String(d.get(k) ?? '');
               const owner = canAssign ? get('owner') : userId;
@@ -75,76 +95,9 @@ export function Leads(data: WorkspaceData) {
               </div>
             </ActionForm>
           </div>
-        </Panel>
-      )}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex gap-1 rounded-xl border border-line bg-surface p-1">
-          {(['table', 'board'] as const).map((v) => (
-            <button key={v} type="button" aria-pressed={view === v} onClick={() => setParams(v === 'board' ? { view: 'board' } : {})}
-              className={`h-9 rounded-lg px-4 text-sm font-medium ${view === v ? 'bg-active' : 'text-muted'}`}>{v === 'table' ? 'Table' : 'Board'}</button>
-          ))}
-        </div>
-        <input aria-label="Search leads" type="search" placeholder="Search name, company, email…" className="field max-w-sm flex-1" value={search} onChange={(e) => setSearch(e.target.value)} />
-        {rankOf(role) >= 40 && <button type="button" className="btn btn-secondary ml-auto" onClick={exportCsv} disabled={!shown.length}><Download size={18} />Export CSV</button>}
-      </div>
-
-      {action.error && <Alert>{action.error}</Alert>}
-      {error && <Alert>{error.message}</Alert>}
-      {isPending && <Skeleton />}
-      {!isPending && !shown.length && <div className="panel p-10 text-center text-muted">{rows.length ? 'No leads match your search.' : 'No leads yet. Add your first one.'}</div>}
-
-      {view === 'table' && shown.length > 0 && (
-        <div className="panel overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left">
-            <thead className="border-b border-line text-sm text-muted">
-              <tr>{['Lead', 'Stage', 'Owner', 'Value', 'Next follow-up'].map((h) => <th key={h} className="px-5 py-3 font-medium">{h}</th>)}</tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {shown.map((l) => (
-                <tr key={l.id} className="hover:bg-active/50">
-                  <td className="px-5 py-3"><Link to={`/o/${orgId}/leads/${l.id}`} className="link">{l.name}</Link><span className="block text-sm text-muted">{l.company || `#${l.reference}`}</span></td>
-                  <td className="px-5 py-3">{l.stageName}</td>
-                  <td className="px-5 py-3">{ownerName(l.owner_id)}</td>
-                  <td className="px-5 py-3 tabular-nums">{money(l.value, currency)}</td>
-                  <td className={`px-5 py-3 ${l.kind === 'open' && l.next_follow_up && l.next_follow_up < today ? 'font-medium text-danger' : ''}`}>
-                    {l.next_follow_up ? `${date(l.next_follow_up)}${l.kind === 'open' && l.next_follow_up < today ? ' (overdue)' : ''}` : '–'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {view === 'board' && !isPending && (
-        <div className="flex gap-4 overflow-x-auto pb-4">
-          {stages.map((s) => {
-            const cards = shown.filter((l) => l.stage_id === s.id);
-            return (
-              <section key={s.id} aria-label={s.name} className="w-72 shrink-0 rounded-xl border border-line p-3"
-                onDragOver={(e) => e.preventDefault()} onDrop={(e) => { const id = e.dataTransfer.getData('text/plain'); if (id) move(id, s.id); }}>
-                <h2 className="flex justify-between px-1 font-semibold">{s.name}<span className="text-muted">{cards.length}</span></h2>
-                <p className="px-1 pb-3 text-sm text-muted">{money(cards.reduce((t, l) => t + l.value, 0), currency)}</p>
-                <div className="space-y-2">
-                  {cards.map((l) => (
-                    <article key={l.id} draggable={canEdit} onDragStart={(e) => e.dataTransfer.setData('text/plain', l.id)} className="panel space-y-2 p-3">
-                      <Link to={`/o/${orgId}/leads/${l.id}`} className="link block">{l.name}</Link>
-                      <p className="text-sm text-muted">{[l.company, ownerName(l.owner_id)].filter(Boolean).join(', ')}</p>
-                      <p className="text-sm tabular-nums">{money(l.value, currency)}</p>
-                      {canEdit && (
-                        <select aria-label={`Move ${l.name} to stage`} className="field h-9! text-sm" value={l.stage_id} onChange={(e) => move(l.id, e.target.value)}>
-                          {stages.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-                        </select>
-                      )}
-                    </article>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-        </div>
-      )}
-    </>
+      ) : selected
+        ? <LeadPane key={selected.id} data={data} lead={selected} stages={stages} onBack={() => navigate(`/o/${orgId}/leads`)} />
+        : !isPending && <p className="p-12 text-muted">{leadId ? 'This lead is not available.' : 'Select a lead to see it here.'}</p>} />
   );
 }

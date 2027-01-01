@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { ActionForm, Alert, Field, PageHeader, Panel, Skeleton } from '../../app/ui';
-import { rankOf } from '../../lib/permissions';
+import { ActionForm, Alert, Field, Skeleton } from '../../app/ui';
 import { must, supabase } from '../../lib/supabase';
 import { date, todayIn } from '../leads/format';
 import { useAction } from '../leads/queries';
@@ -22,9 +21,12 @@ export function TaskList({ data, leadId, canAdd }: { data: WorkspaceData; leadId
   });
 
   return (
-    <Panel title={leadId ? 'Tasks' : 'To do'}>
+    <section className="space-y-3">
+      <h3 className="text-lg font-semibold">{leadId ? 'Tasks' : 'To do'}</h3>
       {canAdd && (
-        <div className="px-6 pb-6">
+        <details>
+          <summary className="link list-none text-muted">+ Add a task</summary>
+          <div className="pt-3">
           <ActionForm submit="Add task" action={async (d) => {
             must(await supabase.from('tasks').insert({
               organisation_id: orgId, opportunity_id: leadId ?? null, assignee_id: userId,
@@ -32,22 +34,23 @@ export function TaskList({ data, leadId, canAdd }: { data: WorkspaceData; leadId
             }).select('id'));
             await tasks.refetch();
           }}>
-            <div className="grid gap-4 sm:grid-cols-[1fr_180px]">
+            <div className="grid gap-3">
               <Field label="Task" name="title" maxLength={200} />
               <Field label="Due" name="due" type="date" required={false} />
             </div>
           </ActionForm>
-        </div>
+          </div>
+        </details>
       )}
-      {action.error && <div className="px-6 pb-4"><Alert>{action.error}</Alert></div>}
-      {tasks.error && <div className="px-6 pb-4"><Alert>{tasks.error.message}</Alert></div>}
+      {action.error && <div className=""><Alert>{action.error}</Alert></div>}
+      {tasks.error && <div className=""><Alert>{tasks.error.message}</Alert></div>}
       {tasks.isPending && <Skeleton />}
-      {tasks.data?.length === 0 && <p className="px-6 pb-6 text-muted">Nothing to do here.</p>}
-      <ul className="divide-y divide-line border-t border-line">
+      {tasks.data?.length === 0 && <p className="text-muted">No tasks.</p>}
+      <ul className="divide-y divide-line">
         {tasks.data?.map((t) => {
           const overdue = !t.completed_at && !!t.due_date && t.due_date < today;
           return (
-            <li key={t.id} className="flex items-center gap-3 px-6 py-3">
+            <li key={t.id} className="flex flex-wrap items-center gap-3 py-2.5">
               <input type="checkbox" className="size-5 accent-ink" aria-label={`Done: ${t.title}`} checked={!!t.completed_at}
                 onChange={(e) => void action.run(supabase.from('tasks').update({ completed_at: e.target.checked ? new Date().toISOString() : null }).eq('id', t.id))} />
               <span className={`flex-1 ${t.completed_at ? 'text-muted line-through' : ''}`}>{t.title}</span>
@@ -57,15 +60,7 @@ export function TaskList({ data, leadId, canAdd }: { data: WorkspaceData; leadId
           );
         })}
       </ul>
-    </Panel>
+    </section>
   );
 }
 
-export function MyWork(data: WorkspaceData) {
-  return (
-    <>
-      <PageHeader title="My work" subtitle="Your open tasks, soonest first." />
-      <TaskList data={data} canAdd={rankOf(data.org.data!.role) >= 20} />
-    </>
-  );
-}

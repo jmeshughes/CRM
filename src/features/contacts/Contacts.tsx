@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Alert, PageHeader, Skeleton } from '../../app/ui';
+import { Alert, Page, PageHeader, Skeleton } from '../../app/ui';
 import { must, supabase } from '../../lib/supabase';
 import type { WorkspaceData } from '../organisations/WorkspaceRoute';
 
@@ -10,7 +10,7 @@ export function Contacts({ orgId, userId }: WorkspaceData) {
       .eq('organisation_id', orgId).order('first_name').limit(1000)),
   });
   return (
-    <>
+    <Page>
       <PageHeader title="Contacts" subtitle="People from your leads." />
       {contacts.isPending && <Skeleton />}
       {contacts.error && <Alert>{contacts.error.message}</Alert>}
@@ -34,6 +34,6 @@ export function Contacts({ orgId, userId }: WorkspaceData) {
           </table>
         </div>
       )}
-    </>
+    </Page>
   );
 }

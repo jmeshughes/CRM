@@ -31,15 +31,20 @@ export function AuthLayout({ title, subtitle, children, footer, embedded = false
 
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle: string; action?: ReactNode }) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-4">
+    <header className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{title}</h1>
-        <p className="mt-3 text-muted">{subtitle}</p>
+        <h1 className="text-[28px] leading-tight font-semibold tracking-tight">{title}</h1>
+        <p className="text-muted">{subtitle}</p>
       </div>
       {action}
     </header>
   );
 }
+
+/** Standard padded page for screens without a split view. */
+export const Page = ({ children }: { children: ReactNode }) => (
+  <div className="enter mx-auto w-full max-w-[1200px] space-y-7 px-5 py-8 md:px-12">{children}</div>
+);
 
 export function Panel({ title, hint, action, children, id }: {
   title: string; hint?: string; action?: ReactNode; children: ReactNode; id?: string;
@@ -74,8 +79,9 @@ export const Alert = ({ children }: { children: ReactNode }) => (
 export const Skeleton = () => <div className="mx-6 mb-6 h-8 animate-pulse rounded-lg bg-active" />;
 
 /** A form with pending, error and success states. */
-export function ActionForm({ submit, action, children }: {
+export function ActionForm({ submit, action, children, compact }: {
   submit: string;
+  compact?: boolean;
   action: (data: FormData) => Promise<string | void>;
   children: ReactNode;
 }) {
@@ -99,7 +105,7 @@ export function ActionForm({ submit, action, children }: {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       {children}
-      <button type="submit" disabled={busy} className="btn btn-primary w-full">{busy ? 'Please wait…' : submit}</button>
+      <button type="submit" disabled={busy} className={`btn btn-primary ${compact ? 'btn-small' : 'w-full'}`}>{busy ? 'Please wait…' : submit}</button>
       {message && (message.error
         ? <Alert>{message.text}</Alert>
         : <p role="status" className="rounded-lg bg-canvas p-3 text-sm break-all">{message.text}</p>)}

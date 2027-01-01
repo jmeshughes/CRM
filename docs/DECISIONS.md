@@ -18,4 +18,4 @@ Confirmed: the code is owned by the project author, a web developer building it 
 Open questions: PHASE_0_REVIEW.md, section 7.
 
 ## Design direction (owner, 1 January 2027)
-Matches the owner's existing app: white sidebar with section labels, top-bar switcher, bordered 12px cards, #F4F4F4 canvas, near-black, Geist, light and dark. Product name "Filead." (set in src/config/brand.ts). Logo to follow. shadcn/ui not yet added.
+Direction "B. Focus", chosen by the owner from three mock-ups: grey sidebar, black active item, Today queue beside a lead panel. Black, white, #F4F4F4, Geist, light and dark. shadcn/ui not yet added.

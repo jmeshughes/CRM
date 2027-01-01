@@ -1,0 +1,150 @@
+import { useQuery } from '@tanstack/react-query';
+import { ArrowLeft } from 'lucide-react';
+import { useRef } from 'react';
+import { ActionForm, Alert } from '../../app/ui';
+import { rankOf } from '../../lib/permissions';
+import { must, supabase } from '../../lib/supabase';
+import type { WorkspaceData } from '../organisations/WorkspaceRoute';
+import { TaskList } from '../tasks/TaskList';
+import { date, money, todayIn } from './format';
+import { addDays } from './queue';
+import { useAction, type useLeads } from './queries';
+
+export type Lead = ReturnType<typeof useLeads>['rows'][number];
+type Stage = ReturnType<typeof useLeads>['stages'][number];
+const TYPES = { note: 'Note', call: 'Call', email: 'Email', meeting: 'Meeting', system: 'Update' } as const;
+
+/** Everything about one lead, with the actions you need most at the top. */
+export function LeadPane({ data, lead, stages, onBack }: { data: WorkspaceData; lead: Lead; stages: Stage[]; onBack: () => void }) {
+  const { org, members, orgId, userId } = data;
+  const { role, currency, timezone } = org.data!;
+  const canAssign = rankOf(role) >= 30;
+  const canEdit = canAssign || (rankOf(role) >= 20 && lead.owner_id === userId);
+  const action = useAction();
+  const note = useRef<HTMLInputElement>(null);
+  const type = useRef<HTMLSelectElement>(null);
+  const follow = useRef<HTMLDetailsElement>(null);
+  const today = todayIn(timezone);
+  const activities = useQuery({
+    queryKey: ['activities', lead.id],
+    queryFn: async () => must(await supabase.from('activities').select('*').eq('opportunity_id', lead.id)
+      .order('created_at', { ascending: false }).order('id', { ascending: false }).limit(200)),
+  });
+  const save = (patch: { stage_id?: string; owner_id?: string | null; value?: number; next_follow_up?: string | null; priority?: string }) =>
+    void action.run(supabase.from('opportunities').update(patch).eq('id', lead.id));
+  const setFollowUp = (value: string | null) => { if (follow.current) follow.current.open = false; save({ next_follow_up: value }); };
+  const log = (kind: 'note' | 'call' | 'email') => {
+    if (type.current) type.current.value = kind;
+    note.current?.focus();
+  };
+  const open = stages.filter((s) => s.kind === 'open');
+  const index = open.findIndex((s) => s.id === lead.stage_id);
+  const who = (id: string | null) => members.data?.find((m) => m.user_id === id)?.name ?? 'System';
+  const cell = 'bg-surface p-4';
+  const inline = 'w-full bg-transparent font-medium disabled:cursor-default';
+
+  return (
+    <article className="enter mx-auto w-full max-w-[860px] space-y-7 px-5 py-8 md:px-12 md:py-10">
+      <button type="button" onClick={onBack} className="btn btn-secondary btn-small lg:hidden"><ArrowLeft size={16} />Back</button>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-4xl leading-tight font-semibold tracking-tight">{lead.name}</h2>
+          <p className="text-base text-muted">{lead.company || `Lead #${lead.reference}`}</p>
+        </div>
+        <p className="text-4xl font-medium tracking-tight tabular-nums">{money(lead.value, currency)}</p>
+      </header>
+
+      <div className="flex flex-wrap gap-2">
+        {lead.contacts?.phone && <a className="btn btn-primary" href={`tel:${lead.contacts.phone}`} onClick={() => canEdit && log('call')}>Call</a>}
+        {lead.contacts?.email && <a className="btn btn-secondary" href={`mailto:${lead.contacts.email}`} onClick={() => canEdit && log('email')}>Email</a>}
+        {canEdit && <>
+          <button type="button" className="btn btn-secondary" onClick={() => log('note')}>Add note</button>
+          <details ref={follow} className="relative">
+            <summary className="btn btn-secondary list-none">Set follow-up</summary>
+            <div className="panel absolute left-0 z-10 mt-2 w-60 space-y-1 p-2 shadow-xl">
+              {([['Today', 0], ['Tomorrow', 1], ['In a week', 7]] as const).map(([label, days]) => (
+                <button key={label} type="button" className="block w-full rounded-lg px-3 py-2 text-left hover:bg-canvas" onClick={() => setFollowUp(addDays(today, days))}>{label}</button>
+              ))}
+              <input type="date" aria-label="Follow-up date" className="field" value={lead.next_follow_up ?? ''} onChange={(e) => setFollowUp(e.target.value || null)} />
+              {lead.next_follow_up && <button type="button" className="block w-full rounded-lg px-3 py-2 text-left text-muted hover:bg-canvas" onClick={() => setFollowUp(null)}>Clear date</button>}
+            </div>
+          </details>
+        </>}
+      </div>
+      {action.error && <Alert>{action.error}</Alert>}
+
+      <div>
+        <div className="flex gap-1">
+          {open.map((s, i) => (
+            <button key={s.id} type="button" disabled={!canEdit} aria-label={`Move to ${s.name}`} title={s.name} onClick={() => save({ stage_id: s.id })}
+              className="flex-1 py-2 disabled:cursor-default">
+              <span className={`block h-1.5 rounded-full transition-colors ${lead.kind === 'won' || (lead.kind === 'open' && i <= index) ? 'bg-ink' : 'bg-line'}`} />
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-medium">{lead.stageName}</span>
+          {canEdit && (
+            <span className="flex gap-2">
+              {stages.filter((s) => s.kind !== 'open').map((s) => (
+                <button key={s.id} type="button" aria-pressed={s.id === lead.stage_id} className={`btn btn-small ${s.id === lead.stage_id ? 'btn-primary' : 'btn-secondary'}`} onClick={() => save({ stage_id: s.id })}>{s.name}</button>
+              ))}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
+        <div className={cell}><span className="block text-muted">Phone</span><span className="break-all">{lead.contacts?.phone ?? '–'}</span></div>
+        <div className={cell}><span className="block text-muted">Email</span><span className="break-all">{lead.contacts?.email ?? '–'}</span></div>
+        <label className={cell}><span className="block text-muted">Owner</span>
+          <select className={inline} disabled={!canAssign} value={lead.owner_id ?? ''} onChange={(e) => save({ owner_id: e.target.value || null })}>
+            <option value="">Unassigned</option>
+            {members.data?.filter((m) => m.user_id === lead.owner_id || (m.status === 'active' && m.role_key !== 'read_only')).map((m) => <option key={m.user_id} value={m.user_id}>{m.name}</option>)}
+          </select>
+        </label>
+        <div className={cell}><span className="block text-muted">Next follow-up</span>{lead.next_follow_up ? date(lead.next_follow_up) : '–'}</div>
+        <label className={cell}><span className="block text-muted">Priority</span>
+          <select className={inline} disabled={!canEdit} value={lead.priority} onChange={(e) => save({ priority: e.target.value })}>
+            <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
+          </select>
+        </label>
+        <div className={cell}><span className="block text-muted">Source</span>{lead.source || '–'}</div>
+        <label className={cell}><span className="block text-muted">Value ({currency})</span>
+          <input key={lead.value} type="number" min={0} step="0.01" disabled={!canEdit} defaultValue={lead.value} className={inline}
+            onBlur={(e) => { const v = Number(e.target.value || 0); if (v !== lead.value) save({ value: v }); }} />
+        </label>
+        <div className={`${cell} sm:col-span-2`}><span className="block text-muted">Reference</span>#{lead.reference}</div>
+      </div>
+
+      <TaskList key={lead.id} data={data} leadId={lead.id} canAdd={canEdit} />
+
+      <section className="space-y-4">
+        <h3 className="text-lg font-semibold">History</h3>
+        {canEdit && (
+          <ActionForm key={lead.id} compact submit="Save to history" action={async (d) => {
+            must(await supabase.from('activities').insert({ organisation_id: orgId, opportunity_id: lead.id, type: String(d.get('type')), body: String(d.get('body')) }).select('id'));
+            await activities.refetch();
+          }}>
+            <div className="flex gap-2">
+              <select ref={type} name="type" aria-label="Type" className="field w-32! shrink-0">{(['note', 'call', 'email', 'meeting'] as const).map((t) => <option key={t} value={t}>{TYPES[t]}</option>)}</select>
+              <input ref={note} name="body" required maxLength={4000} aria-label="What happened?" placeholder="What happened?" className="field" />
+            </div>
+          </ActionForm>
+        )}
+        {activities.error && <Alert>{activities.error.message}</Alert>}
+        <ol className="space-y-5">
+          {activities.data?.map((a) => (
+            <li key={a.id} className="grid grid-cols-[92px_1fr] gap-4">
+              <span className="text-muted">{date(a.created_at)}</span>
+              <div className="min-w-0">
+                <p className="font-medium">{TYPES[a.type as keyof typeof TYPES]} <span className="font-normal text-muted">by {who(a.actor_id)}</span></p>
+                <p className="break-words whitespace-pre-wrap text-muted">{a.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </article>
+  );
+}
