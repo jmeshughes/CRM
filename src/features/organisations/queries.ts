@@ -4,7 +4,7 @@ import { must, supabase } from '../../lib/supabase';
 
 export const organisationsQuery = (userId: string) => ({
   queryKey: ['organisations', userId],
-  queryFn: async () => must(await supabase.from('organisations').select('id,name').order('name')),
+  queryFn: async () => must(await supabase.from('organisations').select('id,name,timezone').order('name')),
 });
 
 /** The workspace, your role in it, its members and open invitations. */

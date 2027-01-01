@@ -1,46 +1,65 @@
 @import "tailwindcss";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
 
 @theme {
-  --font-sans: "Geist Variable", -apple-system, "Segoe UI", sans-serif;
-  --color-canvas: #f4f4f4;
-  --color-ink: #000000;
+  --font-sans: "Bricolage Grotesque Variable", -apple-system, "Segoe UI", sans-serif;
+  /* fixed colours: the deck and navigation */
+  --color-navy: #10144a;
+  --color-page: #1b1f6b;
+  --color-night: #14174f;
+  --color-cobalt: #2a35d8;
+  --color-lime: #d6f84c;
+  --color-coral: #ff9a82;
+  --color-amber: #ffc247;
+  --color-mint: #5fd3ad;
+  --color-muted-navy: #c5c9ff;
+  --color-dot: #3a40a8;
+  /* sheets that hold content, which change with light and dark */
+  --color-canvas: #eef0ff;
+  --color-ink: #10144a;
   --color-surface: #ffffff;
-  --color-muted: #666666;
-  --color-line: #e8e8e8;
-  --color-active: #ececec;
+  --color-muted: #4d5180;
+  --color-line: #e2e4f7;
+  --color-active: #e2e5ff;
   --color-danger: #b4232a;
 }
 
 :root { color-scheme: light; }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-canvas: #161616;
-  --color-ink: #f4f4f4;
-  --color-surface: #0a0a0a;
-  --color-muted: #9b9b9b;
-  --color-line: #262626;
-  --color-active: #222222;
-  --color-danger: #ff7b80;
+  --color-page: #0b0d33;
+  --color-night: #07082a;
+  --color-canvas: #262a72;
+  --color-ink: #ffffff;
+  --color-surface: #191d5c;
+  --color-muted: #c5c9ff;
+  --color-line: #32377f;
+  --color-active: #30357c;
+  --color-danger: #ff9a9f;
 }
 
 @layer base {
-  body { @apply bg-surface text-ink text-sm leading-normal antialiased; }
+  body { @apply bg-page text-ink text-[15px] leading-normal antialiased; }
   button, select, a, summary { @apply cursor-pointer; }
-  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 }
 
 @layer components {
   .field { @apply h-11 w-full rounded-xl border border-transparent bg-canvas px-3.5 transition-colors focus:border-ink focus:bg-surface focus:outline-none; }
-  .btn { @apply inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-transparent px-6 font-medium transition duration-150 active:scale-[0.98] disabled:cursor-default disabled:opacity-40; }
-  .btn-primary { @apply bg-ink text-surface hover:opacity-80; }
+  .btn { @apply inline-flex h-11 items-center justify-center gap-2 rounded-full border border-transparent px-6 font-semibold transition duration-150 active:scale-[0.98] disabled:cursor-default disabled:opacity-40; }
+  .btn-primary { @apply bg-lime text-navy hover:brightness-95; }
   .btn-secondary { @apply bg-canvas text-ink hover:bg-active; }
   .btn-small { @apply h-9 px-3.5; }
-  .panel { @apply rounded-2xl border border-line bg-surface; }
+  .panel { @apply rounded-3xl border border-line bg-surface text-ink; }
+  .sheet { @apply overflow-hidden rounded-[28px] bg-surface text-ink; }
+  .chip { @apply rounded-full px-3.5 py-1.5 font-extrabold text-navy; }
+  .deck-card { @apply absolute inset-0 flex flex-col gap-3.5 overflow-hidden rounded-[32px] bg-white p-6 text-navy select-none md:p-9; box-shadow: 0 14px 34px #0005; transition: transform 0.33s cubic-bezier(0.4, 0, 0.6, 1); }
+  .confetti { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 3px; animation: fall 1.6s ease-in forwards; }
   .link { @apply font-medium underline-offset-4 hover:underline; }
   .icon-btn { @apply inline-flex size-10 items-center justify-center rounded-xl text-muted transition-colors hover:bg-active hover:text-ink; }
   .enter { animation: enter 220ms ease-out; }
 }
 
+@keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
 @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
-@media (prefers-reduced-motion: reduce) { .enter { animation: none; } * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .enter { animation: none; } .confetti { display: none; } * { transition: none !important; } }

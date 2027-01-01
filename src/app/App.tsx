@@ -9,6 +9,8 @@ import { Leads } from '../features/leads/Leads';
 import { Pipeline } from '../features/pipeline/Pipeline';
 import { Reports } from '../features/reports/Reports';
 import { Today } from '../features/today/Today';
+import { Recap } from '../features/wins/Recap';
+import { Wins } from '../features/wins/Wins';
 import { Home, Start } from '../features/organisations/Home';
 import { Team } from '../features/organisations/Team';
 import { WorkspaceRoute } from '../features/organisations/WorkspaceRoute';
@@ -91,6 +93,8 @@ export function App() {
         <Route path="/o/:orgId/leads" element={<WorkspaceRoute {...gate}>{(data) => <Leads {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/leads/:leadId" element={<WorkspaceRoute {...gate}>{(data) => <Leads {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/pipeline" element={<WorkspaceRoute {...gate}>{(data) => <Pipeline {...data} />}</WorkspaceRoute>} />
+        <Route path="/o/:orgId/wins" element={<WorkspaceRoute {...gate}>{(data) => <Wins {...data} />}</WorkspaceRoute>} />
+        <Route path="/o/:orgId/recap" element={<WorkspaceRoute {...gate}>{(data) => <Recap {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/contacts" element={<WorkspaceRoute {...gate}>{(data) => <Contacts {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/reports" element={<WorkspaceRoute {...gate}>{(data) => <Reports {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/team" element={<WorkspaceRoute {...gate}>{(data) => <Team {...data} />}</WorkspaceRoute>} />

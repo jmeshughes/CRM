@@ -3,7 +3,7 @@ import { brand } from '../config/brand';
 
 export function Mark({ large = false }: { large?: boolean }) {
   return (
-    <span aria-hidden className={`inline-flex shrink-0 items-center justify-center bg-ink font-bold text-surface ${large ? 'size-12 rounded-xl text-xl' : 'size-10 rounded-lg text-lg'}`}>
+    <span aria-hidden className={`inline-flex shrink-0 items-center justify-center bg-lime font-extrabold text-navy ${large ? 'size-12 rounded-xl text-xl' : 'size-10 rounded-lg text-lg'}`}>
       {brand.initial}
     </span>
   );
@@ -17,13 +17,13 @@ export function AuthLayout({ title, subtitle, children, footer, embedded = false
   return (
     <Tag className={`flex flex-col items-center justify-center ${embedded ? '' : 'min-h-dvh px-4 py-10'}`}>
       <div className="w-full max-w-[400px]">
-        <header className="mb-6 text-center">
+        <header className="mb-6 text-center text-white">
           <Mark large />
           <h1 className="mt-5 text-[28px] leading-tight font-semibold tracking-tight">{title}</h1>
-          {subtitle && <p className="mt-2 text-muted">{subtitle}</p>}
+          {subtitle && <p className="mt-2 text-muted-navy">{subtitle}</p>}
         </header>
         <div className="panel space-y-4 p-6">{children}</div>
-        {footer && <div className="mt-5 flex justify-center gap-6 text-sm">{footer}</div>}
+        {footer && <div className="mt-5 flex justify-center gap-6 text-sm text-white">{footer}</div>}
       </div>
     </Tag>
   );
@@ -41,9 +41,9 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   );
 }
 
-/** Standard padded page for screens without a split view. */
+/** A content sheet for screens without a split view. */
 export const Page = ({ children }: { children: ReactNode }) => (
-  <div className="enter mx-auto w-full max-w-[1200px] space-y-7 px-5 py-8 md:px-12">{children}</div>
+  <div className="enter p-2 md:p-4"><div className="sheet mx-auto w-full max-w-[1200px] space-y-7 px-5 py-8 md:px-10">{children}</div></div>
 );
 
 export function Panel({ title, hint, action, children, id }: {

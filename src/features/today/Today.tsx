@@ -1,55 +1,161 @@
-import { useSearchParams, Link } from 'react-router';
-import { Alert, Skeleton } from '../../app/ui';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { Alert } from '../../app/ui';
 import { rankOf } from '../../lib/permissions';
-import { money, todayIn } from '../leads/format';
-import { LeadPane } from '../leads/LeadPane';
+import { must, supabase } from '../../lib/supabase';
+import { Confetti } from '../deck/Confetti';
+import { Deck, type Card, type Outcome } from '../deck/Deck';
+import { buildQueue, channelFor, type DeckLead } from '../deck/deck';
+import { DAILY_GOAL, useStats } from '../deck/stats';
+import { money } from '../leads/format';
 import { useLeads } from '../leads/queries';
-import { daysBetween, followUpGroups } from '../leads/queue';
-import { LeadRow, SplitView } from '../leads/SplitView';
+import { addDays } from '../leads/queue';
 import type { WorkspaceData } from '../organisations/WorkspaceRoute';
 import { TaskList } from '../tasks/TaskList';
+import { describeWin, useTeamWins } from '../wins/queries';
+
+type Undo = () => PromiseLike<{ error: { message: string } | null }>;
 
 export function Today(data: WorkspaceData) {
-  const { org, orgId } = data;
-  const { rows, stages, isPending, error } = useLeads(data);
-  const [params, setParams] = useSearchParams();
+  const { org, orgId, userId } = data;
   const { currency, timezone, role } = org.data!;
-  const today = todayIn(timezone);
-  const groups = followUpGroups(rows, today);
-  const due = groups[0]!.rows.length + groups[1]!.rows.length;
-  const picked = rows.find((l) => l.id === params.get('lead'));
-  const selected = picked ?? groups.flatMap((g) => g.rows)[0];
-  const heading = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: timezone }).format(new Date());
+  const client = useQueryClient();
+  const { rows, stages, isPending, error } = useLeads(data);
+  const stats = useStats(orgId, userId, timezone);
+  const wins = useTeamWins(orgId);
+  const today = stats.today;
+  const tasks = useQuery({
+    queryKey: ['tasks', orgId, userId, 'due'],
+    queryFn: async () => must(await supabase.from('tasks').select('*').eq('organisation_id', orgId)
+      .eq('assignee_id', userId).is('completed_at', null).lte('due_date', today).order('due_date').limit(100)),
+  });
+  const [message, setMessage] = useState('');
+  const [failed, setFailed] = useState('');
+  const [undo, setUndo] = useState<Undo>();
+  const [burst, setBurst] = useState(0);
+  /** cards finished on this screen, so they stay gone while the data reloads */
+  const [gone, setGone] = useState<string[]>([]);
+
+  const dayIn = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date(iso));
+  const leads = rows.map((l): DeckLead => ({
+    ...l, first: l.contacts?.first_name || l.name, phone: l.contacts?.phone ?? null, email: l.contacts?.email ?? null,
+    lastContact: l.last_contact_at ? dayIn(l.last_contact_at) : null, created: dayIn(l.created_at),
+  }));
+  const queue = buildQueue(leads, userId, rankOf(role) >= 30, today);
+  const biggest = leads.filter((l) => l.kind === 'open' && l.owner_id === userId).sort((a, b) => b.value - a.value)[0];
+  const canEdit = (owner: string | null) => rankOf(role) >= 30 || (rankOf(role) >= 20 && owner === userId);
+  const cards: Card[] = [
+    ...queue.map((l): Card => ({ type: 'lead', id: l.id, lead: l, biggest: l.id === biggest?.id && l.value > 0, canEdit: canEdit(l.owner_id) })),
+    ...(tasks.data ?? []).map((t): Card => ({ type: 'task', id: t.id, title: t.title, due: t.due_date, leadId: t.opportunity_id, leadName: rows.find((l) => l.id === t.opportunity_id)?.name ?? '' })),
+  ].filter((c) => !gone.includes(c.id));
+
+  async function onOutcome(card: Card, outcome: Outcome) {
+    setFailed('');
+    const tomorrow = addDays(today, 1);
+    let call: PromiseLike<{ error: { message: string } | null }>;
+    let back: Undo | undefined;
+    let text = 'Back tomorrow.';
+    if (card.type === 'task') {
+      const set = (patch: { completed_at?: string | null; due_date?: string | null }) => supabase.from('tasks').update(patch).eq('id', card.id);
+      if (outcome.kind === 'done') { call = set({ completed_at: new Date().toISOString() }); back = () => set({ completed_at: null }); text = '+10. Nice one.'; }
+      else { call = set({ due_date: tomorrow }); back = () => set({ due_date: card.due }); }
+    } else if (outcome.kind === 'contact') {
+      const { result, channel, next } = outcome;
+      const wait = { spoke: 3, no_reply: 1, booked: 2, won: 0 }[result];
+      call = supabase.rpc('log_outcome', {
+        p_lead: card.id, p_channel: channel, p_outcome: result === 'no_reply' ? 'no_reply' : channel === 'email' ? 'sent' : 'spoke',
+        p_note: '', p_method: next, p_follow_up: addDays(today, wait),
+        p_move: result === 'booked' ? 'next' : result === 'won' ? 'won' : 'none',
+      });
+      // at the last open stage there is nowhere further to move, so no bonus
+      const lastStage = stages.filter((s) => s.kind === 'open').at(-1)?.id === rows.find((l) => l.id === card.id)?.stage_id;
+      text = result === 'won' ? '+50. That is how it’s done!' : result === 'booked' ? (lastStage ? '+10. Booked in.' : '+50. Moved forward.')
+        : result === 'spoke' ? (stats.done >= 2 ? 'You’re flying.' : '+10. Nice one.') : 'No answer. Back tomorrow.';
+    } else {
+      const set = (date: string | null) => supabase.from('opportunities').update({ next_follow_up: date }).eq('id', card.id);
+      call = set(tomorrow);
+      back = () => set(card.lead.next_follow_up);
+    }
+    const saved = await call;
+    if (saved.error) { setFailed(saved.error.message); return false; }
+    setGone((g) => [...g, card.id]);
+    setMessage(text);
+    setUndo(back ? () => async () => { const r = await back!(); if (!r.error) setGone((g) => g.filter((id) => id !== card.id)); return r; } : undefined);
+    const won = outcome.kind === 'contact' && (outcome.result === 'won' || outcome.result === 'booked');
+    if (won || (cards.length === 1 && outcome.kind !== 'later')) { setBurst((n) => n + 1); setTimeout(() => setBurst(0), 2400); }
+    await client.invalidateQueries();
+    return true;
+  }
+
+  async function runUndo() {
+    const call = undo!;
+    setUndo(undefined);
+    const result = await call();
+    setMessage(result.error ? result.error.message : 'Undone.');
+    await client.invalidateQueries();
+  }
+
+  const loading = isPending || tasks.isPending;
+  const count = cards.length;
+  const slots = Math.max(DAILY_GOAL, Math.min(stats.marks.length, 12));
+  const marks = [...stats.marks].reverse();
+  const ring = (Math.min(stats.done, DAILY_GOAL) / DAILY_GOAL) * 251;
+  const colour = (mark: string | undefined) => !mark ? 'bg-dot' : mark === 'won' || mark === 'advanced' ? 'bg-mint' : 'bg-lime';
+  const recent = (wins.data ?? []).slice(0, 3);
 
   return (
-    <SplitView showDetail={!!picked}
-      list={<>
-        <header className="px-6 pt-8 pb-4">
-          <h1 className="text-[28px] font-semibold tracking-tight">Today</h1>
-          <p className="text-muted">{heading}. {due === 0 ? 'Nothing is overdue or due.' : `${due} ${due === 1 ? 'lead needs' : 'leads need'} contacting.`}</p>
-        </header>
-        {error && <div className="px-6"><Alert>{error.message}</Alert></div>}
-        {isPending && <Skeleton />}
-        {!isPending && !rows.length && (
-          <div className="px-6 py-4"><p className="mb-3 text-muted">No leads yet.</p>
-            {rankOf(role) >= 20 && <Link className="btn btn-primary" to={`/o/${orgId}/leads?new`}>Add your first lead</Link>}
-          </div>
+    <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-8 px-4 py-5 text-white xl:flex-row xl:items-start xl:px-8">
+      <section aria-label="Your deck" className="mx-auto flex w-full max-w-[580px] min-w-0 flex-1 flex-col gap-3 xl:min-h-[calc(100dvh-40px)]">
+        <h1 className="sr-only">Today</h1>
+        <div className="flex gap-1.5" role="img" aria-label={`${stats.done} of ${DAILY_GOAL} done today`}>
+          {Array.from({ length: slots }, (_, i) => <span key={i} className={`h-2.5 flex-1 rounded-full ${colour(marks[i])}`} />)}
+        </div>
+        <p role="status" className="min-h-7 text-center text-lg font-semibold text-lime">
+          {message || (loading ? 'Loading your day…' : count ? `${count} ${count === 1 ? 'card' : 'cards'}. About ${Math.max(1, count * 3)} minutes.` : '')}
+          {undo && <button type="button" className="ml-3 text-muted-navy underline" onClick={() => void runUndo()}>Undo</button>}
+        </p>
+        {(failed || error || tasks.error || stats.error) && <div className="rounded-2xl bg-surface p-3"><Alert>{failed || (error ?? tasks.error ?? stats.error)!.message}</Alert></div>}
+        {!loading && (
+          <Deck cards={cards} today={today} currency={currency} base={`/o/${orgId}`} onOutcome={onOutcome} empty={
+            <div className="enter flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center">
+              <p className="text-6xl leading-none font-extrabold text-lime">{rows.length ? 'Day cleared.' : 'No leads yet.'}</p>
+              <p className="text-xl">{rows.length ? `${stats.done} done, ${stats.points} points today.` : 'Add your first one and it will be waiting here.'}</p>
+              {rankOf(role) >= 20 && <Link className="btn rounded-full bg-white text-navy" to={`/o/${orgId}/leads?new`}>Add a lead</Link>}
+            </div>
+          } />
         )}
-        {groups.filter((g) => g.rows.length).map((g) => (
-          <div key={g.title} className="px-3 pb-3">
-            <h2 className="px-3 py-2 text-muted">{g.title}</h2>
-            {g.rows.map((l) => (
-              <LeadRow key={l.id} selected={l.id === selected?.id} onSelect={() => setParams({ lead: l.id })}
-                name={l.name} note={[l.company, l.stageName].filter(Boolean).join(', ')} right={money(l.value, currency)}
-                sub={l.next_follow_up && l.next_follow_up < today
-                  ? <span className="block text-danger">{daysBetween(l.next_follow_up, today)}d late</span> : undefined} />
+      </section>
+
+      <aside className="mx-auto w-full max-w-[580px] space-y-4 xl:w-[320px] xl:shrink-0">
+        <div className="flex items-center gap-5 rounded-[28px] bg-cobalt p-6">
+          <svg role="img" aria-label="Daily goal progress" width="96" height="96" viewBox="0 0 96 96">
+            <circle cx="48" cy="48" r="40" fill="none" stroke="#1b1f6b" strokeWidth="14" />
+            {ring > 0 && <circle cx="48" cy="48" r="40" fill="none" stroke="var(--color-lime)" strokeWidth="14" strokeLinecap="round" strokeDasharray={`${ring} 251`} transform="rotate(-90 48 48)" />}
+          </svg>
+          <div><p className="text-3xl leading-none font-extrabold">{stats.done} of {DAILY_GOAL}</p><p>{stats.points} points today</p></div>
+        </div>
+        {cards.length > 1 && <>
+          <h2 className="text-xl font-extrabold">Up next</h2>
+          <ul className="space-y-2">
+            {cards.slice(1, 4).map((c) => (
+              <li key={c.id} className="flex justify-between gap-3 rounded-2xl bg-night px-4 py-3">
+                <span className="min-w-0">
+                  <b className="block truncate">{c.type === 'lead' ? c.lead.name : c.title}</b>
+                  <span className="text-sm text-muted-navy">{c.type === 'task' ? 'Task' : channelFor(c.lead) === 'email' ? 'Email' : 'Call'}</span>
+                </span>
+                {c.type === 'lead' && <b className="tabular-nums">{money(c.lead.value, currency)}</b>}
+              </li>
             ))}
-          </div>
-        ))}
-        <div className="px-6 pt-2"><TaskList data={data} canAdd={rankOf(role) >= 20} /></div>
-      </>}
-      detail={selected
-        ? <LeadPane key={selected.id} data={data} lead={selected} stages={stages} onBack={() => setParams({})} />
-        : !isPending && <p className="p-12 text-muted">Leads you need to contact will open here.</p>} />
+          </ul>
+        </>}
+        {recent.length > 0 && <>
+          <h2 className="text-xl font-extrabold">Just happened</h2>
+          <ul className="space-y-2">{recent.map((w) => <li key={w.activity_id} className="rounded-2xl bg-night px-4 py-3">{describeWin(w, currency)}</li>)}</ul>
+        </>}
+        <div className="rounded-[28px] bg-surface p-5 text-ink"><TaskList data={data} canAdd={rankOf(role) >= 20} /></div>
+      </aside>
+      {burst > 0 && <Confetti key={burst} />}
+    </div>
   );
 }
