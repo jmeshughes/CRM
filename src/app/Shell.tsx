@@ -63,7 +63,8 @@ export function Shell({ userId, email, children }: { userId: string; email: stri
         )}
         <nav className="flex flex-col gap-1" onClick={() => setOpen(false)}>
           {orgId && <>
-            <NavLink to={base} end className={item}>Today</NavLink>
+            <NavLink to={base} end className={item}>Overview</NavLink>
+            <NavLink to={`${base}/today`} className={item}>Today</NavLink>
             <NavLink to={`${base}/pipeline`} className={item}>Pipeline</NavLink>
             <NavLink to={`${base}/wins`} className={item}>Wins</NavLink>
             <NavLink to={`${base}/recap`} className={item}>Friday recap</NavLink>
