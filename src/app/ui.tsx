@@ -83,10 +83,12 @@ export function ActionForm({ submit, action, children }: {
   const [message, setMessage] = useState<{ text: string; error: boolean }>();
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
     setBusy(true);
     setMessage(undefined);
     try {
-      const text = await action(new FormData(event.currentTarget));
+      const text = await action(new FormData(form));
+      form.reset(); // avoids saving the same entry twice
       if (text) setMessage({ text, error: false });
     } catch (e) {
       setMessage({ text: e instanceof Error ? e.message : 'Something went wrong. Try again.', error: true });

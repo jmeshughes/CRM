@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Building2, ChevronDown, LayoutDashboard, LogOut, Menu, Moon, Sun, Users, X } from 'lucide-react';
+import { Building2, ChevronDown, Contact, LayoutDashboard, ListChecks, Target, LogOut, Menu, Moon, Sun, Users, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { NavLink, useMatch, useNavigate } from 'react-router';
 import { brand } from '../config/brand';
@@ -37,6 +37,9 @@ export function Shell({ userId, email, children }: { userId: string; email: stri
         <nav className="flex-1" onClick={close}>
           <Label>Workspace</Label>
           {orgId && <NavLink to={`/o/${orgId}`} end className={item}><LayoutDashboard size={20} />Overview</NavLink>}
+          {orgId && <NavLink to={`/o/${orgId}/leads`} className={item}><Target size={20} />Leads</NavLink>}
+          {orgId && <NavLink to={`/o/${orgId}/contacts`} className={item}><Contact size={20} />Contacts</NavLink>}
+          {orgId && <NavLink to={`/o/${orgId}/work`} className={item}><ListChecks size={20} />My work</NavLink>}
           {orgId && <NavLink to={`/o/${orgId}/team`} className={item}><Users size={20} />Team</NavLink>}
           <NavLink to="/workspaces" className={item}><Building2 size={20} />Workspaces</NavLink>
         </nav>

@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      activities: {
+        Row: {
+          actor_id: string | null
+          body: string
+          created_at: string
+          id: number
+          opportunity_id: string
+          organisation_id: string
+          type: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          body: string
+          created_at?: string
+          id?: never
+          opportunity_id: string
+          organisation_id: string
+          type: string
+        }
+        Update: {
+          actor_id?: string | null
+          body?: string
+          created_at?: string
+          id?: never
+          opportunity_id?: string
+          organisation_id?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activities_organisation_id_opportunity_id_fkey"
+            columns: ["organisation_id", "opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["organisation_id", "id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
@@ -46,6 +85,94 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "audit_logs_organisation_id_fkey"
+            columns: ["organisation_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      companies: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          organisation_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          organisation_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          organisation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "companies_organisation_id_fkey"
+            columns: ["organisation_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contacts: {
+        Row: {
+          company_id: string | null
+          created_at: string
+          created_by: string | null
+          email: string | null
+          first_name: string
+          id: string
+          last_name: string
+          organisation_id: string
+          phone: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          first_name: string
+          id?: string
+          last_name?: string
+          organisation_id: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          company_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          first_name?: string
+          id?: string
+          last_name?: string
+          organisation_id?: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contacts_organisation_id_company_id_fkey"
+            columns: ["organisation_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["organisation_id", "id"]
+          },
+          {
+            foreignKeyName: "contacts_organisation_id_fkey"
             columns: ["organisation_id"]
             isOneToOne: false
             referencedRelation: "organisations"
@@ -165,6 +292,103 @@ export type Database = {
           },
         ]
       }
+      opportunities: {
+        Row: {
+          archived_at: string | null
+          closed_at: string | null
+          company_id: string | null
+          contact_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          next_follow_up: string | null
+          organisation_id: string
+          owner_id: string | null
+          pipeline_id: string
+          priority: string
+          reference: number
+          source: string
+          stage_id: string
+          updated_at: string
+          value: number
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          closed_at?: string | null
+          company_id?: string | null
+          contact_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          next_follow_up?: string | null
+          organisation_id: string
+          owner_id?: string | null
+          pipeline_id: string
+          priority?: string
+          reference: number
+          source?: string
+          stage_id: string
+          updated_at?: string
+          value?: number
+        }
+        Update: {
+          archived_at?: string | null
+          closed_at?: string | null
+          company_id?: string | null
+          contact_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          next_follow_up?: string | null
+          organisation_id?: string
+          owner_id?: string | null
+          pipeline_id?: string
+          priority?: string
+          reference?: number
+          source?: string
+          stage_id?: string
+          updated_at?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunities_organisation_id_company_id_fkey"
+            columns: ["organisation_id", "company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["organisation_id", "id"]
+          },
+          {
+            foreignKeyName: "opportunities_organisation_id_contact_id_fkey"
+            columns: ["organisation_id", "contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["organisation_id", "id"]
+          },
+          {
+            foreignKeyName: "opportunities_organisation_id_fkey"
+            columns: ["organisation_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunities_organisation_id_owner_id_fkey"
+            columns: ["organisation_id", "owner_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["organisation_id", "user_id"]
+          },
+          {
+            foreignKeyName: "opportunities_organisation_id_pipeline_id_stage_id_fkey"
+            columns: ["organisation_id", "pipeline_id", "stage_id"]
+            isOneToOne: false
+            referencedRelation: "pipeline_stages"
+            referencedColumns: ["organisation_id", "pipeline_id", "id"]
+          },
+        ]
+      }
       organisations: {
         Row: {
           archived_at: string | null
@@ -172,6 +396,7 @@ export type Database = {
           currency: string
           id: string
           name: string
+          next_lead_number: number
           require_mfa: boolean
           timezone: string
           updated_at: string
@@ -183,6 +408,7 @@ export type Database = {
           currency?: string
           id?: string
           name: string
+          next_lead_number?: number
           require_mfa?: boolean
           timezone?: string
           updated_at?: string
@@ -193,6 +419,7 @@ export type Database = {
           currency?: string
           id?: string
           name?: string
+          next_lead_number?: number
           require_mfa?: boolean
           timezone?: string
           updated_at?: string
@@ -211,6 +438,75 @@ export type Database = {
           key?: string
         }
         Relationships: []
+      }
+      pipeline_stages: {
+        Row: {
+          id: string
+          kind: string
+          name: string
+          organisation_id: string
+          pipeline_id: string
+          position: number
+          probability: number
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          kind?: string
+          name: string
+          organisation_id: string
+          pipeline_id: string
+          position: number
+          probability: number
+        }
+        Update: {
+          id?: string
+          kind?: string
+          name?: string
+          organisation_id?: string
+          pipeline_id?: string
+          position?: number
+          probability?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pipeline_stages_organisation_id_pipeline_id_fkey"
+            columns: ["organisation_id", "pipeline_id"]
+            isOneToOne: false
+            referencedRelation: "pipelines"
+            referencedColumns: ["organisation_id", "id"]
+          },
+        ]
+      }
+      pipelines: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          organisation_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          organisation_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          organisation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pipelines_organisation_id_fkey"
+            columns: ["organisation_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -284,6 +580,65 @@ export type Database = {
         }
         Relationships: []
       }
+      tasks: {
+        Row: {
+          assignee_id: string
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          due_date: string | null
+          id: string
+          opportunity_id: string | null
+          organisation_id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          assignee_id?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          due_date?: string | null
+          id?: string
+          opportunity_id?: string | null
+          organisation_id: string
+          title: string
+        }
+        Update: {
+          assignee_id?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          due_date?: string | null
+          id?: string
+          opportunity_id?: string | null
+          organisation_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_organisation_id_assignee_id_fkey"
+            columns: ["organisation_id", "assignee_id"]
+            isOneToOne: false
+            referencedRelation: "memberships"
+            referencedColumns: ["organisation_id", "user_id"]
+          },
+          {
+            foreignKeyName: "tasks_organisation_id_fkey"
+            columns: ["organisation_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_organisation_id_opportunity_id_fkey"
+            columns: ["organisation_id", "opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["organisation_id", "id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -292,6 +647,20 @@ export type Database = {
       accept_invitation: { Args: { p_token: string }; Returns: string }
       create_invitation: {
         Args: { p_email: string; p_org: string; p_role: string }
+        Returns: string
+      }
+      create_lead: {
+        Args: {
+          p_company: string
+          p_email: string
+          p_first: string
+          p_last: string
+          p_org: string
+          p_owner: string
+          p_phone: string
+          p_source: string
+          p_value: number
+        }
         Returns: string
       }
       create_organisation: { Args: { p_name: string }; Returns: string }

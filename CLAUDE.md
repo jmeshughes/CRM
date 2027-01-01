@@ -1,5 +1,5 @@
 # Project instructions
-Status: Phase 1 in progress. Do not start later phases without approval.
+Status: Phase 2 in progress (Phase 1 items outstanding, see ROADMAP). Do not start Phase 3 without approval.
 
 ## Read first
 docs/ROADMAP.md, ARCHITECTURE.md, SECURITY.md, PERMISSIONS.md, DATABASE.md, DECISIONS.md.

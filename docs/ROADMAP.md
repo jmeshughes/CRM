@@ -1,6 +1,9 @@
 # Roadmap
 
-Current: **Phase 1, in progress** (tenancy schema applied to staging).
+Current: **Phase 2, first release built** (approved 1 January 2027). Not yet tested by real users.
+
+Phase 2 still to do: CSV import, duplicate warnings, pipeline and stage editing, editing contact details, archive and bulk actions, filters and saved views, tags and custom fields, companies page, paging past 1,000 leads.
+Phase 1 still to do: shadcn/ui, profile and organisation settings, pgTAP suite, Playwright tests, CI, linting.
 
 | Phase | Scope | Exit test |
 |---|---|---|

@@ -4,6 +4,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { Forgot, ResetPassword, SignIn, SignUp } from '../features/auth/AuthPages';
 import { MfaChallenge } from '../features/auth/Mfa';
+import { Contacts } from '../features/contacts/Contacts';
+import { LeadDetail } from '../features/leads/LeadDetail';
+import { Leads } from '../features/leads/Leads';
+import { MyWork } from '../features/tasks/TaskList';
 import { Home, Start } from '../features/organisations/Home';
 import { Overview } from '../features/organisations/Overview';
 import { Team } from '../features/organisations/Team';
@@ -84,6 +88,10 @@ export function App() {
         <Route path="/workspaces" element={<Home userId={userId} />} />
         <Route path="/reset" element={<ResetPassword />} />
         <Route path="/o/:orgId" element={<WorkspaceRoute {...gate}>{(data) => <Overview {...data} />}</WorkspaceRoute>} />
+        <Route path="/o/:orgId/leads" element={<WorkspaceRoute {...gate}>{(data) => <Leads {...data} />}</WorkspaceRoute>} />
+        <Route path="/o/:orgId/leads/:leadId" element={<WorkspaceRoute {...gate}>{(data) => <LeadDetail {...data} />}</WorkspaceRoute>} />
+        <Route path="/o/:orgId/contacts" element={<WorkspaceRoute {...gate}>{(data) => <Contacts {...data} />}</WorkspaceRoute>} />
+        <Route path="/o/:orgId/work" element={<WorkspaceRoute {...gate}>{(data) => <MyWork {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/team" element={<WorkspaceRoute {...gate}>{(data) => <Team {...data} />}</WorkspaceRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

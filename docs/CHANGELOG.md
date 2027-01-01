@@ -12,3 +12,4 @@
 shadcn/ui and React Hook Form; profile and organisation settings screens; sidebar layout; pgTAP suite; Playwright tests; CI; linting.
 - Redesigned all screens: Apple-inspired styling, Geist, sidebar layout.
 - Reworked layout to the owner's reference; named Filead.; added overview page, open invitations and dark mode.
+- Phase 2 first release: leads (table and board), lead detail with activity and follow-ups, tasks, contacts, CSV export, sales overview. Migration `sales_crm`; 19 access checks passed on staging (run directly).
