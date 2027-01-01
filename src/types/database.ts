@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      lead_playbooks: {
+        Row: {
+          organisation_id: string
+          opportunity_id: string
+          playbook_id: string
+          step: number
+          started_at: string
+        }
+        Insert: {
+          organisation_id: string
+          opportunity_id: string
+          playbook_id: string
+          step?: number
+          started_at?: string
+        }
+        Update: {
+          organisation_id?: string
+          opportunity_id?: string
+          playbook_id?: string
+          step?: number
+          started_at?: string
+        }
+        Relationships: []
+      }
+      playbooks: {
+        Row: {
+          organisation_id: string
+          id: string
+          emoji: string
+          name: string
+          steps: Json
+          created_by: string
+          created_at: string
+        }
+        Insert: {
+          organisation_id: string
+          id?: string
+          emoji?: string
+          name: string
+          steps: Json
+          created_by?: string
+          created_at?: string
+        }
+        Update: {
+          organisation_id?: string
+          id?: string
+          emoji?: string
+          name?: string
+          steps?: Json
+          created_by?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       email_templates: {
         Row: {
           organisation_id: string
@@ -740,6 +794,8 @@ export type Database = {
       }
       pipeline_stages: {
         Row: {
+          emoji: string
+          colour: string
           id: string
           kind: string
           name: string
@@ -750,6 +806,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          emoji?: string
+          colour?: string
           id?: string
           kind?: string
           name: string
@@ -759,6 +817,8 @@ export type Database = {
           probability: number
         }
         Update: {
+          emoji?: string
+          colour?: string
           id?: string
           kind?: string
           name?: string
@@ -1054,6 +1114,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      stop_playbook: { Args: { p_lead: string }; Returns: undefined }
+      start_playbook: { Args: { p_lead: string; p_playbook: string }; Returns: undefined }
+      delete_stage: { Args: { p_id: string; p_move_to: string }; Returns: undefined }
+      reorder_stages: { Args: { p_org: string; p_ids: string[] }; Returns: undefined }
+      save_stage: { Args: { p_org: string; p_id: string; p_name: string; p_probability: number; p_emoji: string; p_colour: string }; Returns: undefined }
       merge_leads: { Args: { p_keep: string; p_drop: string }; Returns: undefined }
       update_contact: { Args: { p_lead: string; p_first: string; p_last: string; p_email: string; p_phone: string; p_company: string }; Returns: undefined }
       accept_invitation: { Args: { p_token: string }; Returns: string }

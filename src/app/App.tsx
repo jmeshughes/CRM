@@ -7,6 +7,7 @@ import { MfaChallenge } from '../features/auth/Mfa';
 import { Contacts } from '../features/contacts/Contacts';
 import { Graveyard } from '../features/graveyard/Graveyard';
 import { Templates } from '../features/templates/Templates';
+import { Playbooks } from '../features/playbooks/Playbooks';
 import { Forms } from '../features/forms/Forms';
 import { PublicForm } from '../features/forms/PublicForm';
 import { Leads } from '../features/leads/Leads';
@@ -108,6 +109,7 @@ export function App() {
         <Route path="/o/:orgId/contacts" element={<WorkspaceRoute {...gate}>{(data) => <Contacts {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/reports" element={<WorkspaceRoute {...gate}>{(data) => <Reports {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/quick-shots" element={<WorkspaceRoute {...gate}>{(data) => <Templates {...data} />}</WorkspaceRoute>} />
+        <Route path="/o/:orgId/playbooks" element={<WorkspaceRoute {...gate}>{(data) => <Playbooks {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/graveyard" element={<WorkspaceRoute {...gate}>{(data) => <Graveyard {...data} />}</WorkspaceRoute>} />
         <Route path="/o/:orgId/team" element={<WorkspaceRoute {...gate}>{(data) => <Team {...data} />}</WorkspaceRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -9,6 +9,7 @@ import { celebrate } from '../fun/celebrate';
 import { logContact, type Contact } from '../deck/log';
 import { ContactDialog, type Draft } from '../deck/LogDialog';
 import { HEAT, heatOf, quietDays } from '../deck/rules';
+import { Trail } from '../playbooks/Trail';
 import { WhyLost } from '../graveyard/WhyLost';
 import { QuickShot } from '../templates/QuickShot';
 import { Duplicates, EditContact } from './ContactTools';
@@ -110,14 +111,14 @@ export function LeadPane({ data, lead, leads, stages, onBack }: { data: Workspac
       <div>
         <div className="flex gap-1">
           {open.map((s, i) => (
-            <button key={s.id} type="button" disabled={!canEdit} aria-label={`Move to ${s.name}`} title={s.name} onClick={() => save({ stage_id: s.id })}
+            <button key={s.id} type="button" disabled={!canEdit} aria-label={`Move to ${s.name}`} title={`${s.emoji} ${s.name}`.trim()} onClick={() => save({ stage_id: s.id })}
               className="flex-1 py-2 disabled:cursor-default">
               <span className={`block h-2.5 rounded-full transition-colors ${lead.kind === 'won' || (lead.kind === 'open' && i <= index) ? 'bg-cobalt' : 'bg-line'}`} />
             </button>
           ))}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-medium">{lead.stageName}</span>
+          <span className="font-medium">{stages.find((s) => s.id === lead.stage_id)?.emoji} {lead.stageName}</span>
           {canEdit && (
             <span className="flex gap-2">
               {stages.filter((s) => s.kind !== 'open').map((s) => (
@@ -155,6 +156,8 @@ export function LeadPane({ data, lead, leads, stages, onBack }: { data: Workspac
         </label>
         <div className={cell}><span className="block text-muted">Reference</span>#{lead.reference}</div>
       </div>
+
+      {lead.kind === 'open' && <Trail key={`playbook-${lead.id}`} orgId={orgId} leadId={lead.id} canEdit={canEdit} />}
 
       <Documents key={`docs-${lead.id}`} orgId={orgId} leadId={lead.id} canEdit={canEdit} />
 

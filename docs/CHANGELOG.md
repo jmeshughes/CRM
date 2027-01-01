@@ -34,3 +34,4 @@ shadcn/ui and React Hook Form; profile and organisation settings screens; sideba
 - Team challenges with a prize, head-to-head for the day, reactions and comments on wins, a monthly money target and levels. Migration `team_fun`; isolation checks in `supabase/tests/team_fun.sql` passed on staging with no failures.
 - Removed the "Just happened" list from Today; team wins stay on Overview and Team.
 - Edit a lead's contact details, duplicate warnings with merge, Quick shots (email templates), lost reasons and the Graveyard. Migration `contacts_templates_lost`; isolation checks passed on staging with no failures.
+- Your own pipeline stages (name, emoji, colour, order), playbooks that stop when a lead replies, and reminders before timed follow-ups. Migration `stages_playbooks`; isolation checks passed on staging with no failures.

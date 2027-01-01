@@ -3,6 +3,8 @@ import { Alert, Skeleton } from '../../app/ui';
 import { rankOf } from '../../lib/permissions';
 import { supabase } from '../../lib/supabase';
 import { useState } from 'react';
+import { colourVar } from './colours';
+import { StageEditor } from './StageEditor';
 import { WhyLost } from '../graveyard/WhyLost';
 import { celebrate } from '../fun/celebrate';
 import { HEAT, heatOf, quietDays } from '../deck/rules';
@@ -14,6 +16,7 @@ export function Pipeline(data: WorkspaceData) {
   const { org, members, orgId, userId } = data;
   const { rows: shown, stages, isPending, error } = useLeads(data);
   const action = useAction();
+  const [editing, setEditing] = useState(false);
   const [burying, setBurying] = useState<{ id: string; name: string }>();
   const { role, currency, timezone } = org.data!;
   const today = todayIn(timezone);
@@ -38,10 +41,14 @@ export function Pipeline(data: WorkspaceData) {
   return (
     <div className="enter space-y-5 px-4 py-6 text-white md:px-8">
       <header>
-        <h1 className="text-4xl font-extrabold">Pipeline</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-4xl font-extrabold">Pipeline</h1>
+          {rankOf(role) >= 30 && <button type="button" aria-expanded={editing} className="btn btn-small bg-white/10 text-white" onClick={() => setEditing(!editing)}>{editing ? 'Done editing' : 'Edit stages'}</button>}
+        </div>
         <p className="text-muted-navy">{money(total, currency)} in open leads. The bar shows how warm each deal is. Drag a card to move it.</p>
       </header>
       {(action.error || error) && <div className="rounded-2xl bg-surface p-3"><Alert>{action.error ?? error!.message}</Alert></div>}
+      {editing && <StageEditor orgId={orgId} stages={stages} />}
       {burying && <WhyLost key={burying.id} leadId={burying.id} name={burying.name} onDone={() => setBurying(undefined)} />}
       {isPending ? <Skeleton /> : (
         <div className="flex gap-4 overflow-x-auto pb-4">
@@ -50,7 +57,8 @@ export function Pipeline(data: WorkspaceData) {
             return (
               <section key={s.id} aria-label={s.name} className="w-72 shrink-0 rounded-[1.75rem] bg-night p-3"
                 onDragOver={(e) => e.preventDefault()} onDrop={(e) => { const id = e.dataTransfer.getData('text/plain'); if (id) move(id, s.id); }}>
-                <h2 className="flex justify-between px-1 text-lg font-extrabold">{s.name}<span className="text-muted-navy">{cards.length}</span></h2>
+                {s.colour && <div className="mb-2 h-1.5 rounded-full" style={{ background: colourVar(s.colour) }} />}
+                <h2 className="flex justify-between px-1 text-lg font-extrabold">{`${s.emoji} ${s.name}`.trim()}<span className="text-muted-navy">{cards.length}</span></h2>
                 <p className="px-1 pb-3 text-sm text-muted-navy">{money(cards.reduce((t, l) => t + l.value, 0), currency)}</p>
                 <div className="space-y-2">
                   {cards.map((l) => (
@@ -63,7 +71,7 @@ export function Pipeline(data: WorkspaceData) {
                       ); })()}
                       {canMove(l.owner_id) && (
                         <select aria-label={`Move ${l.name} to stage`} className="field h-9! text-sm" value={l.stage_id} onChange={(e) => move(l.id, e.target.value)}>
-                          {stages.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+                          {stages.map((o) => <option key={o.id} value={o.id}>{`${o.emoji} ${o.name}`.trim()}</option>)}
                         </select>
                       )}
                     </article>
