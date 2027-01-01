@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ActionForm, Alert, AuthLayout, Field } from '../../app/ui';
-import { appName, must, supabase } from '../../lib/supabase';
+import { brand } from '../../config/brand';
+import { must, supabase } from '../../lib/supabase';
 
 async function verify(factorId: string, code: string) {
   must(await supabase.auth.mfa.challengeAndVerify({ factorId, code }));
@@ -43,7 +44,7 @@ export function MfaEnrol({ onDone }: { onDone: () => void }) {
       for (const f of existing.all.filter((x) => x.status === 'unverified')) {
         must(await supabase.auth.mfa.unenroll({ factorId: f.id }));
       }
-      const data = must(await supabase.auth.mfa.enroll({ factorType: 'totp', issuer: appName }));
+      const data = must(await supabase.auth.mfa.enroll({ factorType: 'totp', issuer: brand.name }));
       setFactor({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not start set-up. Try again.');

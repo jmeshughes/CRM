@@ -11,3 +11,4 @@
 ### Phase 1 outstanding
 shadcn/ui and React Hook Form; profile and organisation settings screens; sidebar layout; pgTAP suite; Playwright tests; CI; linting.
 - Redesigned all screens: Apple-inspired styling, Geist, sidebar layout.
+- Reworked layout to the owner's reference; named Filead.; added overview page, open invitations and dark mode.

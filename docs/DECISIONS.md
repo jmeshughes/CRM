@@ -18,4 +18,4 @@ Confirmed: the code is owned by the project author, a web developer building it 
 Open questions: PHASE_0_REVIEW.md, section 7.
 
 ## Design direction (owner, 1 January 2027)
-Apple-inspired: black, white and #F4F4F4, Geist (self-hosted). Light theme only for now; dark mode still to do. Lucide icons. shadcn/ui not yet added.
+Matches the owner's existing app: white sidebar with section labels, top-bar switcher, bordered 12px cards, #F4F4F4 canvas, near-black, Geist, light and dark. Product name "Filead." (set in src/config/brand.ts). Logo to follow. shadcn/ui not yet added.

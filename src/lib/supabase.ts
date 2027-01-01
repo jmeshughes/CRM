@@ -6,7 +6,6 @@ const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 if (!url || !key) throw new Error('Copy .env.example to .env.local and set the Supabase values.');
 
 export const supabase = createClient<Database>(url, key, { auth: { flowType: 'pkce' } });
-export const appName: string = import.meta.env.VITE_APP_NAME || 'CRM';
 
 /** Unwraps a Supabase response, throwing its error. */
 export function must<R extends { data: unknown; error: { message: string } | null }>(result: R): NonNullable<R['data']> {

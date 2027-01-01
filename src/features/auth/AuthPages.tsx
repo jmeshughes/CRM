@@ -1,12 +1,13 @@
 import { Link, useNavigate } from 'react-router';
 import { ActionForm, AuthLayout, Field } from '../../app/ui';
-import { appName, must, supabase } from '../../lib/supabase';
+import { brand } from '../../config/brand';
+import { must, supabase } from '../../lib/supabase';
 
 const text = (d: FormData, name: string) => String(d.get(name) ?? '');
 
 export function SignIn() {
   return (
-    <AuthLayout title={`Sign in to ${appName}`} footer={<><Link className="link" to="/signup">Create an account</Link><Link className="link" to="/forgot">Forgotten password?</Link></>}>
+    <AuthLayout title={`Sign in to ${brand.name}`} footer={<><Link className="link" to="/signup">Create an account</Link><Link className="link" to="/forgot">Forgotten password?</Link></>}>
         <ActionForm submit="Sign in" action={async (d) => {
           must(await supabase.auth.signInWithPassword({ email: text(d, 'email'), password: text(d, 'password') }));
         }}>

@@ -4,26 +4,39 @@
 @theme {
   --font-sans: "Geist Variable", -apple-system, "Segoe UI", sans-serif;
   --color-canvas: #f4f4f4;
-  --color-ink: #000000;
+  --color-ink: #171717;
   --color-surface: #ffffff;
   --color-muted: #6b6b6b;
-  --color-line: #e4e4e4;
-  --color-danger: #c4161c;
+  --color-line: #dddddd;
+  --color-active: #eaeaea;
+  --color-danger: #b4232a;
+}
+
+:root { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #0a0a0a;
+  --color-ink: #f4f4f4;
+  --color-surface: #141414;
+  --color-muted: #9a9a9a;
+  --color-line: #2a2a2a;
+  --color-active: #242424;
+  --color-danger: #ff7b80;
 }
 
 @layer base {
-  :root { color-scheme: light; }
   body { @apply bg-canvas text-ink text-[15px] leading-normal antialiased; }
   button, select, a { @apply cursor-pointer; }
-  :focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 }
 
 @layer components {
-  .field { @apply h-11 w-full rounded-xl border border-transparent bg-canvas px-3.5 transition-colors focus:border-ink focus:bg-surface focus:outline-none; }
-  .btn { @apply inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 font-medium transition-colors disabled:cursor-default disabled:opacity-40; }
-  .btn-primary { @apply bg-ink text-surface hover:bg-ink/80; }
-  .btn-secondary { @apply bg-canvas text-ink hover:bg-line; }
-  .btn-small { @apply h-9 px-4 text-sm; }
-  .panel { @apply rounded-2xl bg-surface; }
+  .field { @apply h-11 w-full rounded-lg border border-line bg-surface px-3.5 focus:border-ink focus:outline-none; }
+  .btn { @apply inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-transparent px-5 font-semibold transition-colors disabled:cursor-default disabled:opacity-40; }
+  .btn-primary { @apply bg-ink text-surface hover:opacity-85; }
+  .btn-secondary { @apply border-line bg-surface text-ink hover:bg-active; }
+  .btn-small { @apply h-9 px-3.5 text-sm font-medium; }
+  .panel { @apply rounded-xl border border-line bg-surface; }
   .link { @apply font-medium underline-offset-4 hover:underline; }
+  .icon-btn { @apply inline-flex size-10 items-center justify-center rounded-lg text-muted hover:bg-active hover:text-ink; }
 }

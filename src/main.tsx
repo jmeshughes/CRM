@@ -3,7 +3,12 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { App } from './app/App';
+import { applyTheme, readTheme } from './app/theme';
+import { brand } from './config/brand';
 import './index.css';
+
+applyTheme(readTheme());
+document.title = brand.name;
 
 const queryClient = new QueryClient();
 

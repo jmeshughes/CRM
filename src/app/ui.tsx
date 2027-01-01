@@ -1,10 +1,10 @@
 import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react';
-import { appName } from '../lib/supabase';
+import { brand } from '../config/brand';
 
-export function Mark({ name = appName, small = false }: { name?: string; small?: boolean }) {
+export function Mark({ large = false }: { large?: boolean }) {
   return (
-    <span aria-hidden className={`inline-flex shrink-0 items-center justify-center bg-ink font-semibold text-surface ${small ? 'size-8 rounded-lg text-sm' : 'size-12 rounded-xl text-lg'}`}>
-      {name.trim().charAt(0).toUpperCase()}
+    <span aria-hidden className={`inline-flex shrink-0 items-center justify-center bg-ink font-bold text-surface ${large ? 'size-12 rounded-xl text-xl' : 'size-10 rounded-lg text-lg'}`}>
+      {brand.initial}
     </span>
   );
 }
@@ -18,8 +18,8 @@ export function AuthLayout({ title, subtitle, children, footer, embedded = false
     <Tag className={`flex flex-col items-center justify-center ${embedded ? '' : 'min-h-dvh px-4 py-10'}`}>
       <div className="w-full max-w-[400px]">
         <header className="mb-6 text-center">
-          <Mark />
-          <h1 className="mt-4 text-[28px] leading-tight font-semibold tracking-tight">{title}</h1>
+          <Mark large />
+          <h1 className="mt-5 text-[28px] leading-tight font-semibold tracking-tight">{title}</h1>
           {subtitle && <p className="mt-2 text-muted">{subtitle}</p>}
         </header>
         <div className="panel space-y-4 p-6">{children}</div>
@@ -29,12 +29,31 @@ export function AuthLayout({ title, subtitle, children, footer, embedded = false
   );
 }
 
-export function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+export function PageHeader({ title, subtitle, action }: { title: string; subtitle: string; action?: ReactNode }) {
   return (
-    <section>
-      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-      {hint && <p className="text-muted">{hint}</p>}
-      <div className="panel mt-3 overflow-hidden">{children}</div>
+    <header className="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{title}</h1>
+        <p className="mt-3 text-muted">{subtitle}</p>
+      </div>
+      {action}
+    </header>
+  );
+}
+
+export function Panel({ title, hint, action, children, id }: {
+  title: string; hint?: string; action?: ReactNode; children: ReactNode; id?: string;
+}) {
+  return (
+    <section id={id} className="panel overflow-hidden">
+      <div className="flex items-start justify-between gap-3 p-6 pb-4">
+        <div>
+          <h2 className="text-lg font-semibold">{title}</h2>
+          {hint && <p className="text-sm text-muted">{hint}</p>}
+        </div>
+        {action}
+      </div>
+      {children}
     </section>
   );
 }
@@ -51,6 +70,8 @@ export function Field({ label, ...input }: InputHTMLAttributes<HTMLInputElement>
 export const Alert = ({ children }: { children: ReactNode }) => (
   <p role="alert" className="text-sm text-danger">{children}</p>
 );
+
+export const Skeleton = () => <div className="mx-6 mb-6 h-8 animate-pulse rounded-lg bg-active" />;
 
 /** A form with pending, error and success states. */
 export function ActionForm({ submit, action, children }: {
@@ -79,7 +100,13 @@ export function ActionForm({ submit, action, children }: {
       <button type="submit" disabled={busy} className="btn btn-primary w-full">{busy ? 'Please wait…' : submit}</button>
       {message && (message.error
         ? <Alert>{message.text}</Alert>
-        : <p role="status" className="rounded-xl bg-canvas p-3 text-sm break-all">{message.text}</p>)}
+        : <p role="status" className="rounded-lg bg-canvas p-3 text-sm break-all">{message.text}</p>)}
     </form>
   );
 }
+
+export const Avatar = ({ name }: { name: string }) => (
+  <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-active font-semibold">
+    {name.trim().charAt(0).toUpperCase()}
+  </span>
+);

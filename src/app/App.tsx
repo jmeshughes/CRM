@@ -4,11 +4,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { Forgot, ResetPassword, SignIn, SignUp } from '../features/auth/AuthPages';
 import { MfaChallenge } from '../features/auth/Mfa';
-import { Home } from '../features/organisations/Home';
-import { Workspace } from '../features/organisations/Workspace';
+import { Home, Start } from '../features/organisations/Home';
+import { Overview } from '../features/organisations/Overview';
+import { Team } from '../features/organisations/Team';
+import { WorkspaceRoute } from '../features/organisations/WorkspaceRoute';
 import { must, supabase } from '../lib/supabase';
 import { Shell } from './Shell';
-import { ActionForm, AuthLayout, Section } from './ui';
+import { ActionForm, AuthLayout, Panel } from './ui';
 
 const INVITE = 'pending-invite';
 
@@ -17,8 +19,8 @@ function AcceptInvite({ token }: { token: string }) {
   const client = useQueryClient();
   const clear = () => sessionStorage.removeItem(INVITE);
   return (
-    <Section title="You have been invited">
-      <div className="space-y-3 p-4">
+    <Panel title="You have been invited">
+      <div className="space-y-3 px-6 pb-6">
       <ActionForm submit="Join workspace" action={async () => {
         const id = must(await supabase.rpc('accept_invitation', { p_token: token }));
         clear();
@@ -27,7 +29,7 @@ function AcceptInvite({ token }: { token: string }) {
       }}><p>Join using the account you are signed in with.</p></ActionForm>
       <button type="button" className="btn btn-secondary w-full" onClick={() => { clear(); navigate('/'); }}>Not now</button>
       </div>
-    </Section>
+    </Panel>
   );
 }
 
@@ -73,13 +75,16 @@ export function App() {
 
   const userId = session.user.id;
   const invite = sessionStorage.getItem(INVITE);
+  const gate = { userId, hasMfa: level.current === 'aal2', onMfa: () => void refreshLevel() };
   return (
     <Shell userId={userId} email={session.user.email ?? ''}>
       {invite && <AcceptInvite token={invite} />}
       <Routes>
-        <Route path="/" element={<Home userId={userId} />} />
+        <Route path="/" element={<Start userId={userId} />} />
+        <Route path="/workspaces" element={<Home userId={userId} />} />
         <Route path="/reset" element={<ResetPassword />} />
-        <Route path="/o/:orgId" element={<Workspace userId={userId} hasMfa={level.current === 'aal2'} onMfa={() => void refreshLevel()} />} />
+        <Route path="/o/:orgId" element={<WorkspaceRoute {...gate}>{(data) => <Overview {...data} />}</WorkspaceRoute>} />
+        <Route path="/o/:orgId/team" element={<WorkspaceRoute {...gate}>{(data) => <Team {...data} />}</WorkspaceRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Shell>

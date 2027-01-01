@@ -1,4 +1,4 @@
-# CRM platform (working title)
+# Filead.
 Multi-tenant CRM and client management. **Status: Phase 1 in progress.**
 
 ## Run locally
@@ -12,6 +12,6 @@ Multi-tenant CRM and client management. **Status: Phase 1 in progress.**
 - The built-in email sender is for testing only and heavily limited. Add Resend SMTP before inviting real users.
 
 ## Deploy to Hostinger
-Set the three `VITE_` values, `npm run build`, upload the contents of `dist/` (including `.htaccess`) to the site root.
+Set the `VITE_` values, `npm run build`, upload the contents of `dist/` (including `.htaccess`) to the site root.
 
 See `docs/` for the plan and design. Checks: `npm run build`, `npm test`.
