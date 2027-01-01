@@ -27,7 +27,7 @@ export function Team({ org, members, invitations, orgId, userId }: WorkspaceData
 
   return (
     <Page>
-      <PageHeader title="Team" subtitle="Who can access this workspace, and what they can do." />
+      <PageHeader title="Members" subtitle="Who can access this workspace, and what they can do." />
       {error && <Alert>{error}</Alert>}
       <Panel title="Members">
         {members.isPending && <Skeleton />}
