@@ -1,3 +1,4 @@
+import { Celebration } from '../features/fun/Celebration';
 import { useQuery } from '@tanstack/react-query';
 import { FileText, LayoutGrid, LogOut, Menu, Moon, Search, Settings, Sun, Trophy, Users, X, Zap } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -101,6 +102,7 @@ export function Shell({ userId, email, children }: { userId: string; email: stri
           </div>
         </div>
       </aside>
+      <Celebration />
       <main className={`overflow-x-clip ${tabbed ? '[--tabs:3.5rem]' : ''}`}>
         {tabbed && (
           <nav aria-label={tabbed.label} className="flex h-14 items-end gap-1.5 overflow-x-auto px-3 md:px-4">

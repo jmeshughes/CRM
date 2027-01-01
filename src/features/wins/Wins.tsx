@@ -1,4 +1,5 @@
 import { Alert, Skeleton } from '../../app/ui';
+import { badges } from '../fun/badges';
 import { score, weekStart } from '../deck/rules';
 import { useStats } from '../deck/stats';
 import { date, money } from '../leads/format';
@@ -37,6 +38,17 @@ export function Wins(data: WorkspaceData) {
   return (
     <div className="enter mx-auto grid max-w-[68.75rem] gap-8 px-4 py-6 text-white md:px-10 lg:grid-cols-[1.4fr_1fr]">
       <div className="lg:col-span-2"><Leaderboard orgId={orgId} userId={userId} timezone={timezone} /></div>
+      <section className="space-y-3 lg:col-span-2" aria-label="Your badges">
+        <h2 className="text-2xl font-extrabold">Your badges</h2>
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          {badges(stats.activities, mine, stats.streak, stats.today).map((b) => (
+            <li key={b.name} className={`rounded-3xl p-4 text-center ${b.earned ? 'bg-white text-navy' : 'bg-night text-muted-navy'}`}>
+              <span aria-hidden className={`block text-4xl ${b.earned ? '' : 'opacity-30 grayscale'}`}>{b.icon}</span>
+              <b className="block">{b.name}</b><span className="text-sm">{b.earned ? 'Earned' : b.how}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
       <section className="space-y-3">
         <h1 className="text-4xl font-extrabold">Team wins</h1>
         <p className="text-muted-navy">The last 30 days. Client names are left out.</p>

@@ -8,6 +8,8 @@ import { Confetti } from '../deck/Confetti';
 import { Deck, type Card, type Outcome } from '../deck/Deck';
 import { logContact } from '../deck/log';
 import { GoalRing } from '../deck/GoalRing';
+import { celebrate } from '../fun/celebrate';
+import { PowerHour } from '../fun/PowerHour';
 import { buildQueue, channelFor, type DeckLead } from '../deck/rules';
 import { DAILY_GOAL, useStats } from '../deck/stats';
 import { money } from '../leads/format';
@@ -36,6 +38,8 @@ export function Today(data: WorkspaceData) {
   const [failed, setFailed] = useState('');
   const [undo, setUndo] = useState<Undo>();
   const [burst, setBurst] = useState(0);
+  /** cards worked in a row, without putting one off */
+  const [combo, setCombo] = useState(0);
   /** cards finished on this screen, so they stay gone while the data reloads */
   const [gone, setGone] = useState<string[]>([]);
 
@@ -83,6 +87,8 @@ export function Today(data: WorkspaceData) {
     const saved = await call;
     if (saved.error) { setFailed(saved.error.message); return false; }
     setGone((g) => [...g, card.id]);
+    setCombo((c) => (outcome.kind === 'later' ? 0 : c + 1));
+    if (outcome.kind === 'contact' && outcome.result === 'won' && card.type === 'lead') celebrate(money(card.lead.value, currency));
     setMessage(text);
     setUndo(back ? () => async () => { const r = await back!(); if (!r.error) setGone((g) => g.filter((id) => id !== card.id)); return r; } : undefined);
     const won = outcome.kind === 'contact' && (outcome.result === 'won' || outcome.result === 'booked');
@@ -117,6 +123,7 @@ export function Today(data: WorkspaceData) {
           {message || (loading ? 'Loading your day…' : count ? `${count} ${count === 1 ? 'card' : 'cards'}. About ${Math.max(1, count * 3)} minutes.` : '')}
           {undo && <button type="button" className="ml-3 text-muted-navy underline" onClick={() => void runUndo()}>Undo</button>}
         </p>
+        {combo >= 3 && <p key={combo} className="enter chip self-center bg-coral text-lg">🔥 On fire ×{combo}</p>}
         {(failed || error || tasks.error || stats.error) && <div className="rounded-2xl bg-surface p-3"><Alert>{failed || (error ?? tasks.error ?? stats.error)!.message}</Alert></div>}
         {!loading && (
           <Deck cards={cards} today={today} currency={currency} base={`/o/${orgId}`} onOutcome={onOutcome} empty={
@@ -134,6 +141,7 @@ export function Today(data: WorkspaceData) {
           <GoalRing done={stats.done} goal={DAILY_GOAL} />
           <div><p className="text-3xl leading-none font-extrabold">{stats.done} of {DAILY_GOAL}</p><p>{stats.points} points today</p></div>
         </div>
+        <PowerHour userId={userId} done={stats.done} today={today} />
         {cards.length > 1 && <>
           <h2 className="text-xl font-extrabold">Up next</h2>
           <ul className="space-y-2">

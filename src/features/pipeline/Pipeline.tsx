@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { Alert, Skeleton } from '../../app/ui';
 import { rankOf } from '../../lib/permissions';
 import { supabase } from '../../lib/supabase';
+import { celebrate } from '../fun/celebrate';
 import { HEAT, heatOf, quietDays } from '../deck/rules';
 import { money, todayIn } from '../leads/format';
 import { useAction, useLeads } from '../leads/queries';
@@ -22,7 +23,10 @@ export function Pipeline(data: WorkspaceData) {
   };
   const canMove = (owner: string | null) => rankOf(role) >= 30 || (rankOf(role) >= 20 && owner === userId);
   const ownerName = (id: string | null) => members.data?.find((m) => m.user_id === id)?.name ?? 'Unassigned';
-  const move = (id: string, stage_id: string) => void action.run(supabase.from('opportunities').update({ stage_id }).eq('id', id));
+  const move = (id: string, stage_id: string) => void action.run(supabase.from('opportunities').update({ stage_id }).eq('id', id)).then((ok) => {
+    const lead = shown.find((l) => l.id === id);
+    if (ok && lead && lead.stage_id !== stage_id && stages.find((s) => s.id === stage_id)?.kind === 'won') celebrate(money(lead.value, currency));
+  });
   const total = shown.filter((l) => l.kind === 'open').reduce((t, l) => t + l.value, 0);
 
   return (

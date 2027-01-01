@@ -5,6 +5,7 @@ import { ActionForm, Alert } from '../../app/ui';
 import { rankOf } from '../../lib/permissions';
 import { must, supabase } from '../../lib/supabase';
 import type { WorkspaceData } from '../organisations/WorkspaceRoute';
+import { celebrate } from '../fun/celebrate';
 import { logContact, type Contact } from '../deck/log';
 import { ContactDialog, type Draft } from '../deck/LogDialog';
 import { HEAT, heatOf, quietDays } from '../deck/rules';
@@ -38,7 +39,9 @@ export function LeadPane({ data, lead, stages, onBack }: { data: WorkspaceData; 
       .order('created_at', { ascending: false }).order('id', { ascending: false }).limit(200)),
   });
   const save = (patch: { stage_id?: string; owner_id?: string | null; value?: number; next_follow_up?: string | null; next_follow_up_time?: string | null; priority?: string; follow_up_method?: string | null }) =>
-    void action.run(supabase.from('opportunities').update(patch).eq('id', lead.id));
+    void action.run(supabase.from('opportunities').update(patch).eq('id', lead.id)).then((ok) => {
+      if (ok && patch.stage_id !== lead.stage_id && stages.find((s) => s.id === patch.stage_id)?.kind === 'won') celebrate(money(lead.value, currency));
+    });
   const setFollowUp = (value: string | null) => { if (follow.current) follow.current.open = false; save({ next_follow_up: value }); };
   const addNote = () => {
     if (type.current) type.current.value = 'note';
@@ -50,6 +53,7 @@ export function LeadPane({ data, lead, stages, onBack }: { data: WorkspaceData; 
     const { error } = await logContact(lead.id, today, c);
     if (error) { setAsking({ channel: c.channel, draft: c, error: `${error.message}. Your notes are still here.` }); return; }
     setAsking(undefined);
+    if (c.result === 'won') celebrate(money(lead.value, currency));
     await client.invalidateQueries();
   }
   const dayIn = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date(iso));
