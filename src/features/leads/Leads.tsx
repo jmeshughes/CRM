@@ -8,9 +8,10 @@ import { must, supabase } from '../../lib/supabase';
 import type { WorkspaceData } from '../organisations/WorkspaceRoute';
 import { csvCell, money, todayIn } from './format';
 import { ImportLeads } from './ImportLeads';
+import { inOrder, LeadList, type ListLead } from './LeadList';
 import { LeadPane } from './LeadPane';
 import { useLeads } from './queries';
-import { LeadRow, SplitView } from './SplitView';
+import { SplitView } from './SplitView';
 
 export function Leads(data: WorkspaceData) {
   const { org, members, orgId, userId } = data;
@@ -28,7 +29,9 @@ export function Leads(data: WorkspaceData) {
   const today = todayIn(timezone);
   const ownerName = (id: string | null) => members.data?.find((m) => m.user_id === id)?.name ?? 'Unassigned';
   const q = search.trim().toLowerCase();
-  const shown = rows.filter((l) => !q || [l.name, l.company, l.contacts?.email, l.contacts?.phone, `#${l.reference}`].join(' ').toLowerCase().includes(q));
+  const dayIn = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date(iso));
+  const dated: ListLead[] = rows.map((l) => ({ ...l, lastContact: l.last_contact_at ? dayIn(l.last_contact_at) : null, created: dayIn(l.created_at) }));
+  const shown = dated.filter((l) => !q || [l.name, l.company, l.contacts?.email, l.contacts?.phone, `#${l.reference}`].join(' ').toLowerCase().includes(q));
   function exportCsv() {
     const lines = [['Reference', 'Name', 'Company', 'Email', 'Phone', 'Stage', 'Owner', 'Value', 'Next follow-up'],
       ...shown.map((l) => [l.reference, l.name, l.company, l.contacts?.email, l.contacts?.phone, l.stageName, ownerName(l.owner_id), l.value, l.next_follow_up])];
@@ -37,7 +40,7 @@ export function Leads(data: WorkspaceData) {
     URL.revokeObjectURL(url);
   }
 
-  const selected = rows.find((l) => l.id === leadId) ?? (leadId ? undefined : shown[0]);
+  const selected = rows.find((l) => l.id === leadId) ?? (leadId ? undefined : inOrder(shown, today)[0]);
 
   return (
     <SplitView showDetail={!!leadId || ((adding || importing) && canEdit)}
@@ -56,13 +59,8 @@ export function Leads(data: WorkspaceData) {
         {error && <div className="px-6"><Alert>{error.message}</Alert></div>}
         {isPending && <Skeleton />}
         {!isPending && !shown.length && <p className="px-6 py-4 text-muted">{rows.length ? 'No leads match.' : 'No leads yet. Add your first one.'}</p>}
-        <div className="px-3">
-          {shown.map((l) => (
-            <LeadRow key={l.id} selected={l.id === selected?.id && !adding && !importing} onSelect={() => navigate(`/o/${orgId}/leads/${l.id}`)}
-              name={l.name} note={[l.company, l.stageName].filter(Boolean).join(', ')} right={money(l.value, currency)}
-              sub={<span className="block text-muted">{ownerName(l.owner_id)}</span>} />
-          ))}
-        </div>
+        <LeadList leads={shown} today={today} currency={currency} searching={!!q} selectedId={adding || importing ? undefined : selected?.id}
+          ownerOf={(l) => (l.owner_id === userId ? null : ownerName(l.owner_id))} onSelect={(id) => navigate(`/o/${orgId}/leads/${id}`)} />
       </>}
       detail={importing && canEdit && !isPending ? (
           <ImportLeads orgId={orgId} userId={userId} onClose={() => setParams({})}

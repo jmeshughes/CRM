@@ -11,15 +11,3 @@ export function SplitView({ list, detail, showDetail }: { list: ReactNode; detai
     </div>
   );
 }
-
-export function LeadRow({ selected, onSelect, name, note, right, sub }: {
-  selected: boolean; onSelect: () => void; name: string; note: string; right: string; sub?: ReactNode;
-}) {
-  return (
-    <button type="button" aria-current={selected} onClick={onSelect}
-      className={`flex w-full justify-between gap-3 rounded-2xl px-3 py-3.5 text-left transition-colors ${selected ? 'bg-canvas' : 'hover:bg-canvas/60'}`}>
-      <span className="min-w-0"><span className="block truncate font-medium">{name}</span><span className="block truncate text-muted">{note}</span></span>
-      <span className="shrink-0 text-right"><span className="block font-medium tabular-nums">{right}</span>{sub}</span>
-    </button>
-  );
-}
